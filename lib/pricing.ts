@@ -1,5 +1,3 @@
-import { createClient } from "./supabase/client";
-
 export interface PricingEntry {
   id: string;
   category: "service" | "fixed_route" | "airport_route" | "km_rate" | "taximeter";
@@ -310,83 +308,25 @@ const SYNC_EVENT_NAME = "fcd_pricing_updated";
 
 /**
  * Get all prices with fallback cascade:
- * 1. Supabase 'prices' table (if created)
+ * 1. PostgreSQL via /api/prices
  * 2. Local storage cache
  * 3. Default preset catalog
  */
 export async function getLivePrices(): Promise<PricingEntry[]> {
-  // Try to fetch latest live prices from Supabase first
-  try {
-    const supabase = createClient();
-    const { data, error } = await supabase.from("prices").select("*");
-    if (!error && data && data.length > 0) {
-      let needsDbSync = false;
-      const mapped: PricingEntry[] = data.map((d) => {
-        // Auto-heal legacy airport routes if they still have old Salzburg origin or outdated mock prices
-        if (d.id === "air-r1" && (d.service === "Salzburg → München" || !d.service.includes("Zell am See"))) {
-          needsDbSync = true;
-          return { id: "air-r1", category: "airport_route", service: "Zell am See ↔ Salzburg", price: "220 €", numericPrice: 220, status: d.status || "Active", iconType: "plane" };
-        }
-        if (d.id === "air-r2" && (d.service === "Salzburg → Wien" || d.numeric_price === 240 || !d.service.includes("Zell am See"))) {
-          needsDbSync = true;
-          return { id: "air-r2", category: "airport_route", service: "Zell am See ↔ München", price: "480 €", numericPrice: 480, status: d.status || "Active", iconType: "plane" };
-        }
-        if (d.id === "air-r3" && (d.service === "Salzburg → Innsbruck" || d.numeric_price === 280 || d.numeric_price === 320 || !d.service.includes("Zell am See"))) {
-          needsDbSync = true;
-          return { id: "air-r3", category: "airport_route", service: "Zell am See ↔ Innsbruck", price: "450 €", numericPrice: 450, status: d.status || "Active", iconType: "plane" };
-        }
-        if (d.id === "inn-zas" && (d.numeric_price === 320 || d.price === "320 €" || d.numeric_price === 450 || d.price === "450 €")) {
-          needsDbSync = true;
-          return { id: "inn-zas", category: "fixed_route", service: "Innsbruck Flughafen → Zell am See / Kaprun", price: "400 €", numericPrice: 400, status: d.status || "Active", iconType: "plane" };
-        }
-        if (d.id === "air-r4" && (d.service === "München → Salzburg" || d.numeric_price === 220 || !d.service.includes("Zell am See"))) {
-          needsDbSync = true;
-          return { id: "air-r4", category: "airport_route", service: "Zell am See ↔ Wien", price: "800 €", numericPrice: 800, status: d.status || "Active", iconType: "plane" };
-        }
-        return {
-          id: d.id,
-          category: d.category || "service",
-          service: d.service,
-          price: d.price,
-          numericPrice: Number(d.numeric_price) || 0,
-          unit: d.unit || undefined,
-          status: d.status || "Active",
-          iconType: d.icon || "car",
-        };
-      });
-
-      if (needsDbSync) {
-        try {
-          const toSync = mapped.filter((m) => ["air-r1", "air-r2", "air-r3", "air-r4", "inn-zas"].includes(m.id));
-          for (const item of toSync) {
-            await supabase.from("prices").upsert({
-              id: item.id,
-              category: item.category,
-              service: item.service,
-              price: item.price,
-              numeric_price: item.numericPrice,
-              status: item.status,
-              icon: item.iconType,
-              updated_at: new Date().toISOString(),
-            });
-          }
-        } catch {
-          // ignore
-        }
-      }
-
-      // Cache locally
-      if (typeof window !== "undefined") {
-        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(mapped));
-      }
-      return mapped;
-    }
-  } catch {
-    // ignore
-  }
-
-  // Fallback to local storage cache if offline/error
   if (typeof window !== "undefined") {
+    try {
+      const res = await fetch("/api/prices", { cache: "no-store" });
+      if (res.ok) {
+        const json = (await res.json()) as { prices?: PricingEntry[] | null };
+        if (json.prices && json.prices.length > 0) {
+          localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(json.prices));
+          return json.prices;
+        }
+      }
+    } catch {
+      // ignore and fall back to localStorage / defaults
+    }
+
     try {
       const cached = localStorage.getItem(LOCAL_STORAGE_KEY);
       if (cached) {
@@ -430,22 +370,18 @@ export async function updateLivePrice(updatedEntry: PricingEntry): Promise<void>
     window.dispatchEvent(new CustomEvent(SYNC_EVENT_NAME, { detail: currentPrices }));
   }
 
-  // Persist to Supabase
+  // Persist to PostgreSQL via API
   try {
-    const supabase = createClient();
-    await supabase.from("prices").upsert({
-      id: updatedEntry.id,
-      category: updatedEntry.category,
-      service: updatedEntry.service,
-      price: updatedEntry.price,
-      numeric_price: updatedEntry.numericPrice,
-      unit: updatedEntry.unit || null,
-      status: updatedEntry.status,
-      icon: updatedEntry.iconType,
-      updated_at: new Date().toISOString(),
+    const res = await fetch("/api/prices", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(updatedEntry),
     });
+    if (!res.ok) {
+      console.warn("PostgreSQL prices sync warning:", res.status);
+    }
   } catch (err) {
-    console.warn("Supabase prices sync fallback:", err);
+    console.warn("PostgreSQL prices sync fallback:", err);
   }
 }
 
@@ -462,9 +398,13 @@ export async function deleteLivePrice(id: string): Promise<void> {
   }
 
   try {
-    const supabase = createClient();
-    await supabase.from("prices").delete().eq("id", id);
+    const res = await fetch(`/api/prices?id=${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    });
+    if (!res.ok) {
+      console.warn("PostgreSQL delete price warning:", res.status);
+    }
   } catch (err) {
-    console.warn("Supabase delete price error:", err);
+    console.warn("PostgreSQL delete price error:", err);
   }
 }

@@ -394,15 +394,15 @@ export function Navbar() {
             {/* Quick Contact & Dispatch Info */}
             <div className="pt-6 border-t border-hairline flex flex-col gap-3">
               <a
-                href="tel:+436641234567"
+                href="tel:+436602276300"
                 className="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-graphite border border-hairline text-platinum-light text-xs font-medium hover:border-platinum-dark transition-colors"
               >
                 <Phone className="w-4 h-4 text-platinum-mid" strokeWidth={1.5} />
-                <span>+43 664 123 4567 (24/7)</span>
+                <span>+43 660 2276300 (24/7)</span>
               </a>
 
               <a
-                href="https://wa.me/436641234567"
+                href="https://wa.me/436602276300"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-whatsapp/15 border border-whatsapp/30 text-white text-xs font-medium hover:bg-whatsapp/25 transition-colors"

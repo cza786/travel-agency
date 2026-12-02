@@ -16,7 +16,6 @@ import {
   ArrowRight,
   TrendingUp,
 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
 
 interface BookingItem {
   id: string;
@@ -73,93 +72,101 @@ export default function AdminDashboardPage() {
     },
   ];
 
-  const fetchSupabaseData = useCallback(async () => {
+  const fetchDashboardData = useCallback(async () => {
     try {
-      const supabase = createClient();
+      const res = await fetch("/api/admin/dashboard", { cache: "no-store" });
+      if (!res.ok) return;
 
-      // 1. Fetch real bookings
-      const { data: bData, count: bCount } = await supabase
-        .from("bookings")
-        .select("*", { count: "exact" })
-        .order("created_at", { ascending: false })
-        .limit(6);
+      const data = (await res.json()) as {
+        bookings?: Array<{
+          id: string;
+          vehicle?: string;
+          pickup?: string;
+          flight_number?: string | null;
+          date: string;
+          time: string;
+          status: string;
+          created_at?: string;
+        }>;
+        bookingsCount?: number;
+        rentals?: Array<{
+          id: string;
+          notes?: string | null;
+          start_date: string;
+          end_date: string;
+          status: string;
+          created_at?: string;
+        }>;
+        rentalsCount?: number;
+        messagesCount?: number;
+      };
 
-      // 2. Fetch real rentals
-      const { data: rData, count: rCount } = await supabase
-        .from("rentals")
-        .select("*", { count: "exact" })
-        .order("created_at", { ascending: false })
-        .limit(6);
-
-      // 3. Fetch contact inquiries count
-      const { count: cCount } = await supabase
-        .from("contact_messages")
-        .select("*", { count: "exact", head: true });
+      const bData = data.bookings ?? [];
+      const rData = data.rentals ?? [];
+      const bCount = data.bookingsCount ?? 0;
+      const rCount = data.rentalsCount ?? 0;
+      const cCount = data.messagesCount ?? 0;
 
       const combined: BookingItem[] = [];
 
-      if (bData && bData.length > 0) {
-        bData.forEach((b) => {
-          let iconType: "plane" | "mountain" | "car" | "bike" | "key" = "car";
-          const vLower = (b.vehicle || "").toLowerCase();
-          const pickupLower = (b.pickup || "").toLowerCase();
-          if (pickupLower.includes("airport") || pickupLower.includes("flughafen") || b.flight_number) {
-            iconType = "plane";
-          } else if (vLower.includes("excursion") || pickupLower.includes("grossglockner")) {
-            iconType = "mountain";
-          } else if (vLower.includes("bike") || pickupLower.includes("bike")) {
-            iconType = "bike";
-          }
+      bData.forEach((b) => {
+        let iconType: "plane" | "mountain" | "car" | "bike" | "key" = "car";
+        const vLower = (b.vehicle || "").toLowerCase();
+        const pickupLower = (b.pickup || "").toLowerCase();
+        if (pickupLower.includes("airport") || pickupLower.includes("flughafen") || b.flight_number) {
+          iconType = "plane";
+        } else if (vLower.includes("excursion") || pickupLower.includes("grossglockner")) {
+          iconType = "mountain";
+        } else if (vLower.includes("bike") || pickupLower.includes("bike")) {
+          iconType = "bike";
+        }
 
-          const statusMap: Record<string, "Confirmed" | "Pending" | "Cancelled" | "Completed"> = {
-            confirmed: "Confirmed",
-            pending: "Pending",
-            cancelled: "Cancelled",
-            completed: "Completed",
-          };
+        const statusMap: Record<string, "Confirmed" | "Pending" | "Cancelled" | "Completed"> = {
+          confirmed: "Confirmed",
+          pending: "Pending",
+          cancelled: "Cancelled",
+          completed: "Completed",
+        };
 
-          combined.push({
-            id: b.id,
-            service: b.vehicle || "VIP Chauffeur Transfer",
-            dateTime: `${b.date} · ${b.time} Uhr`,
-            status: statusMap[b.status] || "Pending",
-            iconType,
-            createdAt: b.created_at || new Date().toISOString(),
-          });
+        combined.push({
+          id: b.id,
+          service: b.vehicle || "VIP Chauffeur Transfer",
+          dateTime: `${b.date} · ${b.time} Uhr`,
+          status: statusMap[b.status] || "Pending",
+          iconType,
+          createdAt: b.created_at || new Date().toISOString(),
         });
-      }
+      });
 
-      if (rData && rData.length > 0) {
-        rData.forEach((r) => {
-          const statusMap: Record<string, "Confirmed" | "Pending" | "Cancelled" | "Completed"> = {
-            confirmed: "Confirmed",
-            pending: "Pending",
-            cancelled: "Cancelled",
-            completed: "Completed",
-          };
+      rData.forEach((r) => {
+        const statusMap: Record<string, "Confirmed" | "Pending" | "Cancelled" | "Completed"> = {
+          confirmed: "Confirmed",
+          pending: "Pending",
+          cancelled: "Cancelled",
+          completed: "Completed",
+        };
 
-          combined.push({
-            id: r.id,
-            service: `Mietwagen (${r.notes ? r.notes.slice(0, 24) : "Exklusiv"})`,
-            dateTime: `${r.start_date} → ${r.end_date}`,
-            status: statusMap[r.status] || "Pending",
-            iconType: "key",
-            createdAt: r.created_at || new Date().toISOString(),
-          });
+        combined.push({
+          id: r.id,
+          service: `Mietwagen (${r.notes ? r.notes.slice(0, 24) : "Exklusiv"})`,
+          dateTime: `${r.start_date} → ${r.end_date}`,
+          status: statusMap[r.status] || "Pending",
+          iconType: "key",
+          createdAt: r.created_at || new Date().toISOString(),
         });
-      }
+      });
 
       if (combined.length > 0) {
         combined.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
         setRealBookings(combined.slice(0, 4));
       }
 
-      const totalInquiries = (bCount || 0) + (rCount || 0);
+      const totalInquiries = bCount + rCount;
       if (totalInquiries > 0) {
         setCounts((prev) => ({
           ...prev,
           bookings: 248 + totalInquiries,
-          customers: (1024 + totalInquiries + (cCount || 0)).toLocaleString(),
+          customers: (1024 + totalInquiries + cCount).toLocaleString(),
         }));
       }
     } catch {
@@ -168,25 +175,16 @@ export default function AdminDashboardPage() {
   }, []);
 
   useEffect(() => {
-    fetchSupabaseData();
+    fetchDashboardData();
 
-    // Realtime listener for instant Dashboard updates
-    try {
-      const supabase = createClient();
-      const channel = supabase
-        .channel("admin-dashboard-realtime")
-        .on("postgres_changes", { event: "*", schema: "public", table: "bookings" }, () => fetchSupabaseData())
-        .on("postgres_changes", { event: "*", schema: "public", table: "rentals" }, () => fetchSupabaseData())
-        .on("postgres_changes", { event: "*", schema: "public", table: "contact_messages" }, () => fetchSupabaseData())
-        .subscribe();
+    const interval = setInterval(() => {
+      if (document.visibilityState === "visible") {
+        fetchDashboardData();
+      }
+    }, 15000);
 
-      return () => {
-        supabase.removeChannel(channel);
-      };
-    } catch {
-      // fallback
-    }
-  }, [fetchSupabaseData]);
+    return () => clearInterval(interval);
+  }, [fetchDashboardData]);
 
   const displayBookings = realBookings.length > 0 ? realBookings : initialBookings;
 

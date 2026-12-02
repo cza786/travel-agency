@@ -20,7 +20,6 @@ import {
   MessageSquare,
   Key,
 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
 
 interface BookingRecord {
   id: string;
@@ -122,39 +121,19 @@ export default function AdminBookingsPage() {
   const fetchAllData = useCallback(async () => {
     setLoading(true);
     try {
-      const supabase = createClient();
-
-      // 1. Fetch Bookings
-      const { data: bData, error: bErr } = await supabase
-        .from("bookings")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-      if (!bErr && bData && bData.length > 0) {
-        setBookings(bData as BookingRecord[]);
-      } else {
-        setBookings(sampleBookings);
+      const res = await fetch("/api/admin/bookings", { cache: "no-store" });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
       }
+      const data = (await res.json()) as {
+        bookings?: BookingRecord[];
+        rentals?: RentalRecord[];
+        messages?: ContactRecord[];
+      };
 
-      // 2. Fetch Rentals
-      const { data: rData } = await supabase
-        .from("rentals")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-      if (rData) {
-        setRentals(rData as RentalRecord[]);
-      }
-
-      // 3. Fetch Contact Messages
-      const { data: mData } = await supabase
-        .from("contact_messages")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-      if (mData) {
-        setMessages(mData as ContactRecord[]);
-      }
+      setBookings(data.bookings ?? []);
+      setRentals(data.rentals ?? []);
+      setMessages(data.messages ?? []);
     } catch (err) {
       console.warn("Failed fetching admin data:", err);
       setBookings(sampleBookings);
@@ -166,28 +145,13 @@ export default function AdminBookingsPage() {
   useEffect(() => {
     fetchAllData();
 
-    // Setup Supabase Realtime Subscription for instantaneous sync!
-    try {
-      const supabase = createClient();
-      const channel = supabase
-        .channel("admin-realtime-feed")
-        .on("postgres_changes", { event: "*", schema: "public", table: "bookings" }, () => {
-          fetchAllData();
-        })
-        .on("postgres_changes", { event: "*", schema: "public", table: "rentals" }, () => {
-          fetchAllData();
-        })
-        .on("postgres_changes", { event: "*", schema: "public", table: "contact_messages" }, () => {
-          fetchAllData();
-        })
-        .subscribe();
+    const interval = setInterval(() => {
+      if (document.visibilityState === "visible") {
+        fetchAllData();
+      }
+    }, 15000);
 
-      return () => {
-        supabase.removeChannel(channel);
-      };
-    } catch {
-      // fallback gracefully if realtime is unavailable
-    }
+    return () => clearInterval(interval);
   }, [fetchAllData]);
 
   // Update Status Handlers
@@ -203,8 +167,11 @@ export default function AdminBookingsPage() {
     }
 
     try {
-      const supabase = createClient();
-      await supabase.from("bookings").update({ status: newStatus }).eq("id", bookingId);
+      await fetch("/api/admin/bookings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type: "booking", id: bookingId, status: newStatus }),
+      });
     } catch (err) {
       console.warn("Status update fallback:", err);
     }
@@ -222,8 +189,11 @@ export default function AdminBookingsPage() {
     }
 
     try {
-      const supabase = createClient();
-      await supabase.from("rentals").update({ status: newStatus }).eq("id", rentalId);
+      await fetch("/api/admin/bookings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type: "rental", id: rentalId, status: newStatus }),
+      });
     } catch (err) {
       console.warn("Status update fallback:", err);
     }
@@ -241,8 +211,11 @@ export default function AdminBookingsPage() {
     }
 
     try {
-      const supabase = createClient();
-      await supabase.from("contact_messages").update({ status: newStatus }).eq("id", messageId);
+      await fetch("/api/admin/bookings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type: "message", id: messageId, status: newStatus }),
+      });
     } catch (err) {
       console.warn("Status update fallback:", err);
     }

@@ -489,7 +489,7 @@ export function AirportTransfersView() {
           <div className="flex flex-wrap items-center justify-center lg:justify-start gap-6 sm:gap-8">
             {/* Phone */}
             <a
-              href="tel:+436601234567"
+              href="tel:+436602276300"
               className="flex items-center gap-3 text-left rtl:text-right group"
             >
               <div className="w-9 h-9 rounded-full bg-obsidian-soft border border-hairline flex items-center justify-center group-hover:border-[#DFBA73] transition-colors">
@@ -507,7 +507,7 @@ export function AirportTransfersView() {
 
             {/* Email */}
             <a
-              href="mailto:info@firstclass-drive.at"
+              href="mailto:info@zelttaxi.at"
               className="flex items-center gap-3 text-left rtl:text-right group"
             >
               <div className="w-9 h-9 rounded-full bg-obsidian-soft border border-hairline flex items-center justify-center group-hover:border-[#DFBA73] transition-colors">

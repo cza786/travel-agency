@@ -73,8 +73,8 @@ export default async function CarRentalPage({
         "provider": {
           "@type": "LocalBusiness",
           "name": "First Class Drive",
-          "telephone": "+43 6542 122456",
-          "email": "info@firstclassdrive.at",
+          "telephone": "+43 660 2276300",
+          "email": "info@zelttaxi.at",
           "address": {
             "@type": "PostalAddress",
             "addressLocality": "Zell am See",

@@ -74,8 +74,8 @@ export default async function PanoramicExcursionsPage({
         "provider": {
           "@type": "TravelAgency",
           "name": "First Class Drive",
-          "telephone": "+43 660 123 4567",
-          "email": "info@firstclass-drive.at",
+          "telephone": "+43 660 2276300",
+          "email": "info@zelttaxi.at",
           "address": {
             "@type": "PostalAddress",
             "addressLocality": "Zell am See",

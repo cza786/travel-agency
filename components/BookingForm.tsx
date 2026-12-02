@@ -657,7 +657,7 @@ export function BookingForm({ initialPickup = "", initialDropoff = "", onSuccess
             {/* WhatsApp Alternative */}
             <div className="pt-2 text-center">
               <a
-                href={`https://wa.me/436641234567?text=${encodeURIComponent(
+                href={`https://wa.me/436602276300?text=${encodeURIComponent(
                   t("whatsAppPrefill", {
                     pickup: formData.pickup || "...",
                     dropoff: formData.dropoff || "...",

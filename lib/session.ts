@@ -12,7 +12,6 @@ export const ADMIN_COOKIE_NAME = "fcd_admin_session";
 function getSessionSecret(): string {
   return (
     process.env.SESSION_SECRET ||
-    process.env.SUPABASE_SERVICE_ROLE_KEY ||
     "fcd-austria-super-secure-admin-session-salt-2025"
   );
 }

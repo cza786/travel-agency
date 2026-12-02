@@ -1,9 +1,13 @@
 "use server";
 
-import { Resend } from "resend";
 import { bookingFormSchema, BookingResponse } from "@/lib/bookingSchema";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { query } from "@/lib/db";
 import { escapeHtml } from "@/lib/sanitize";
+import {
+  buildWhatsAppUrl,
+  sendAutomaticWhatsApp,
+  sendDispatchEmail,
+} from "@/lib/notifications";
 
 export async function submitBookingInquiry(formData: unknown): Promise<BookingResponse> {
   const result = bookingFormSchema.safeParse(formData);
@@ -37,55 +41,50 @@ export async function submitBookingInquiry(formData: unknown): Promise<BookingRe
     .filter(Boolean)
     .join("\n");
 
-  const whatsappPhone = "436641234567"; // Austrian dispatch number
-  const whatsappUrl = `https://wa.me/${whatsappPhone}?text=${encodeURIComponent(waMessage)}`;
+  const whatsappUrl = buildWhatsAppUrl(waMessage);
 
-  // Persist to Supabase Database
+  // Persist to PostgreSQL Database
   try {
-    const supabase = createAdminClient();
-    const { error: dbError } = await supabase.from("bookings").insert({
-      reference_id: referenceId,
-      full_name: data.fullName,
-      email: data.email,
-      phone: data.phone,
-      pickup: data.pickup,
-      dropoff: data.dropoff,
-      date: data.date,
-      time: data.time,
-      flight_number: data.flightNumber || null,
-      passengers: data.passengers,
-      luggage: data.luggage,
-      vehicle: data.vehicle,
-      notes: data.notes || null,
-      locale: data.locale,
-      status: "pending",
-    });
-    if (dbError) {
-      console.error("Supabase booking insert error:", dbError);
-    }
+    await query(
+      `INSERT INTO public.bookings (
+        reference_id, full_name, email, phone, pickup, dropoff,
+        date, time, flight_number, passengers, luggage, vehicle, notes, locale, status
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)`,
+      [
+        referenceId,
+        data.fullName,
+        data.email,
+        data.phone,
+        data.pickup,
+        data.dropoff,
+        data.date,
+        data.time,
+        data.flightNumber || null,
+        data.passengers,
+        data.luggage,
+        data.vehicle,
+        data.notes || null,
+        data.locale,
+        "pending",
+      ]
+    );
   } catch (dbErr) {
-    console.error("Supabase connection error:", dbErr);
+    console.error("PostgreSQL booking insert error:", dbErr);
   }
 
-  // Resend Email Dispatch
-  const resendApiKey = process.env.RESEND_API_KEY;
+  // Email & WhatsApp Dispatch
+  const safePickup = escapeHtml(data.pickup);
+  const safeDropoff = escapeHtml(data.dropoff);
+  const safeFullName = escapeHtml(data.fullName);
+  const safePhone = escapeHtml(data.phone);
+  const safeEmail = escapeHtml(data.email);
+  const safeVehicle = escapeHtml(data.vehicle);
+  const safeDate = escapeHtml(data.date);
+  const safeTime = escapeHtml(data.time);
+  const safeFlight = data.flightNumber ? escapeHtml(data.flightNumber) : null;
+  const safeNotes = data.notes ? escapeHtml(data.notes) : null;
 
-  if (resendApiKey) {
-    try {
-      const resend = new Resend(resendApiKey);
-
-      const safePickup = escapeHtml(data.pickup);
-      const safeDropoff = escapeHtml(data.dropoff);
-      const safeFullName = escapeHtml(data.fullName);
-      const safePhone = escapeHtml(data.phone);
-      const safeEmail = escapeHtml(data.email);
-      const safeVehicle = escapeHtml(data.vehicle);
-      const safeDate = escapeHtml(data.date);
-      const safeTime = escapeHtml(data.time);
-      const safeFlight = data.flightNumber ? escapeHtml(data.flightNumber) : null;
-      const safeNotes = data.notes ? escapeHtml(data.notes) : null;
-
-      const htmlContent = `
+  const htmlContent = `
         <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; background-color: #080A0C; color: #E4E7EC; border: 1px solid #2E343E; border-radius: 12px; overflow: hidden; padding: 24px;">
           <div style="text-align: center; padding-bottom: 20px; border-bottom: 1px solid #2E343E;">
             <h1 style="color: #FFFFFF; font-size: 20px; letter-spacing: 2px; margin: 0 0 6px 0;">FIRST CLASS DRIVE</h1>
@@ -148,32 +147,16 @@ export async function submitBookingInquiry(formData: unknown): Promise<BookingRe
         </div>
       `;
 
-      await resend.emails.send({
-        from: "First Class Drive <reservations@firstclassdrive.at>",
-        to: ["office@firstclassdrive.at"],
-        replyTo: data.email,
-        subject: `Neue Buchungsanfrage #${referenceId} – ${data.pickup} -> ${data.dropoff}`,
-        html: htmlContent,
-      });
-
-      // Also confirmation copy to customer
-      try {
-        await resend.emails.send({
-          from: "First Class Drive <reservations@firstclassdrive.at>",
-          to: [data.email],
-          subject: `Ihre Buchungsanfrage #${referenceId} – First Class Drive Zell am See`,
-          html: htmlContent,
-        });
-      } catch {
-        // Customer copy fail shouldn't fail the submission
-      }
-    } catch (err) {
-      console.error("Resend delivery notice:", err);
-      // Fallback gracefully so customer inquiry is still preserved
-    }
-  } else {
-    console.log(`[SIMULATION MODE] Booking inquiry #${referenceId} received for ${data.fullName} (${data.pickup} -> ${data.dropoff}). Set RESEND_API_KEY in .env to send live emails.`);
-  }
+  await Promise.allSettled([
+    sendDispatchEmail({
+      subject: `Neue Buchungsanfrage #${referenceId} – ${data.pickup} -> ${data.dropoff}`,
+      html: htmlContent,
+      replyTo: data.email,
+      customerCopyTo: data.email,
+      customerCopySubject: `Ihre Buchungsanfrage #${referenceId} – First Class Drive Zell am See`,
+    }),
+    sendAutomaticWhatsApp(waMessage),
+  ]);
 
   return {
     success: true,

@@ -19,7 +19,6 @@ import {
 } from "lucide-react";
 import { AdminBrandLogo } from "@/components/admin/AdminBrandLogo";
 import { logoutAdminAction } from "@/app/admin/actions/auth";
-import { createClient } from "@/lib/supabase/client";
 
 export function AdminDashboardShell({
   children,
@@ -38,15 +37,17 @@ export function AdminDashboardShell({
   useEffect(() => {
     async function loadNotifications() {
       try {
-        const supabase = createClient();
-        const [{ data: b }, { data: r }, { data: m }] = await Promise.all([
-          supabase.from("bookings").select("id, full_name, pickup, created_at").order("created_at", { ascending: false }).limit(2),
-          supabase.from("rentals").select("id, name, pickup, created_at").order("created_at", { ascending: false }).limit(2),
-          supabase.from("contact_messages").select("id, name, message, created_at").order("created_at", { ascending: false }).limit(2),
-        ]);
+        const res = await fetch("/api/admin/notifications", { cache: "no-store" });
+        if (!res.ok) return;
+
+        const data = (await res.json()) as {
+          bookings?: Array<{ id: string; full_name: string; pickup: string; created_at: string }>;
+          rentals?: Array<{ id: string; name: string; pickup: string; created_at: string }>;
+          messages?: Array<{ id: string; name: string; message: string; created_at: string }>;
+        };
 
         const list: Array<{ id: string; title: string; subtitle: string; time: string; ts: number }> = [];
-        b?.forEach((item) => {
+        data.bookings?.forEach((item) => {
           list.push({
             id: `b-${item.id}`,
             title: `Buchung: ${item.full_name}`,
@@ -55,7 +56,7 @@ export function AdminDashboardShell({
             ts: new Date(item.created_at).getTime(),
           });
         });
-        r?.forEach((item) => {
+        data.rentals?.forEach((item) => {
           list.push({
             id: `r-${item.id}`,
             title: `Mietwagen: ${item.name}`,
@@ -64,7 +65,7 @@ export function AdminDashboardShell({
             ts: new Date(item.created_at).getTime(),
           });
         });
-        m?.forEach((item) => {
+        data.messages?.forEach((item) => {
           list.push({
             id: `m-${item.id}`,
             title: `Nachricht: ${item.name}`,

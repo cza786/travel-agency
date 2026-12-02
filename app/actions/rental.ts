@@ -1,9 +1,13 @@
 "use server";
 
-import { Resend } from "resend";
 import { rentalFormSchema, RentalResponse } from "@/lib/rentalSchema";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { query } from "@/lib/db";
 import { escapeHtml } from "@/lib/sanitize";
+import {
+  buildWhatsAppUrl,
+  sendAutomaticWhatsApp,
+  sendDispatchEmail,
+} from "@/lib/notifications";
 
 export async function submitRentalInquiry(formData: unknown): Promise<RentalResponse> {
   const result = rentalFormSchema.safeParse(formData);
@@ -34,47 +38,41 @@ export async function submitRentalInquiry(formData: unknown): Promise<RentalResp
     .filter(Boolean)
     .join("\n");
 
-  const whatsappPhone = "436542122456"; // Austrian dispatch phone
-  const whatsappUrl = `https://wa.me/${whatsappPhone}?text=${encodeURIComponent(waMessage)}`;
+  const whatsappUrl = buildWhatsAppUrl(waMessage);
 
-  // Persist to Supabase Database
+  // Persist to PostgreSQL Database
   try {
-    const supabase = createAdminClient();
-    const { error: dbError } = await supabase.from("rentals").insert({
-      reference_id: referenceId,
-      name: data.name,
-      email: data.email,
-      phone: data.phone,
-      pickup: data.pickup,
-      start_date: data.startDate,
-      end_date: data.endDate,
-      notes: data.notes || null,
-      locale: data.locale,
-      status: "pending",
-    });
-    if (dbError) {
-      console.error("Supabase rental insert error:", dbError);
-    }
+    await query(
+      `INSERT INTO public.rentals (
+        reference_id, name, email, phone, pickup, start_date, end_date, notes, locale, status
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+      [
+        referenceId,
+        data.name,
+        data.email,
+        data.phone,
+        data.pickup,
+        data.startDate,
+        data.endDate,
+        data.notes || null,
+        data.locale,
+        "pending",
+      ]
+    );
   } catch (dbErr) {
-    console.error("Supabase rental connection error:", dbErr);
+    console.error("PostgreSQL rental insert error:", dbErr);
   }
 
-  // Resend Email Dispatch
-  const resendApiKey = process.env.RESEND_API_KEY;
+  // Email & WhatsApp Dispatch
+  const safePickup = escapeHtml(data.pickup);
+  const safeStartDate = escapeHtml(data.startDate);
+  const safeEndDate = escapeHtml(data.endDate);
+  const safeNotes = data.notes ? escapeHtml(data.notes) : null;
+  const safeName = escapeHtml(data.name);
+  const safeEmail = escapeHtml(data.email);
+  const safePhone = escapeHtml(data.phone);
 
-  if (resendApiKey) {
-    try {
-      const resend = new Resend(resendApiKey);
-
-      const safePickup = escapeHtml(data.pickup);
-      const safeStartDate = escapeHtml(data.startDate);
-      const safeEndDate = escapeHtml(data.endDate);
-      const safeNotes = data.notes ? escapeHtml(data.notes) : null;
-      const safeName = escapeHtml(data.name);
-      const safeEmail = escapeHtml(data.email);
-      const safePhone = escapeHtml(data.phone);
-
-      const htmlContent = `
+  const htmlContent = `
         <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; background-color: #080A0C; color: #E4E7EC; border: 1px solid #2E343E; border-radius: 12px; overflow: hidden; padding: 24px;">
           <div style="text-align: center; padding-bottom: 20px; border-bottom: 1px solid #2E343E;">
             <h1 style="color: #FFFFFF; font-size: 20px; letter-spacing: 2px; margin: 0 0 6px 0;">FIRST CLASS DRIVE</h1>
@@ -128,16 +126,16 @@ export async function submitRentalInquiry(formData: unknown): Promise<RentalResp
         </div>
       `;
 
-      await resend.emails.send({
-        from: "First Class Drive <onboarding@resend.dev>",
-        to: "info@firstclassdrive.at",
-        subject: `Neue Mietwagenanfrage #${referenceId} - ${data.name}`,
-        html: htmlContent,
-      });
-    } catch (err) {
-      console.error("Resend rental email error (non-fatal):", err);
-    }
-  }
+  await Promise.allSettled([
+    sendDispatchEmail({
+      subject: `Neue Mietwagenanfrage #${referenceId} - ${data.name}`,
+      html: htmlContent,
+      replyTo: data.email,
+      customerCopyTo: data.email,
+      customerCopySubject: `Ihre Mietwagenanfrage #${referenceId} – First Class Drive Zell am See`,
+    }),
+    sendAutomaticWhatsApp(waMessage),
+  ]);
 
   return {
     success: true,

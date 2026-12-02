@@ -62,7 +62,7 @@ export default async function ContactPage({
               <div className="space-y-5">
                 {/* Telephone */}
                 <a
-                  href="tel:+436542122456"
+                  href="tel:+436602276300"
                   className="flex items-center gap-4 text-platinum-light hover:text-white transition-colors group"
                 >
                   <div className="w-9 h-9 rounded-full bg-graphite/60 border border-white/10 flex items-center justify-center shrink-0 group-hover:border-[#DFBA73]/60 transition-colors">
@@ -75,7 +75,7 @@ export default async function ContactPage({
 
                 {/* Email */}
                 <a
-                  href="mailto:info@firstclassdrive.at"
+                  href="mailto:info@zelttaxi.at"
                   className="flex items-center gap-4 text-platinum-light hover:text-white transition-colors group"
                 >
                   <div className="w-9 h-9 rounded-full bg-graphite/60 border border-white/10 flex items-center justify-center shrink-0 group-hover:border-[#DFBA73]/60 transition-colors">

@@ -67,18 +67,18 @@ export function Footer() {
               {t("contact")}
             </h4>
             <a
-              href="tel:+436542122456"
+              href="tel:+436602276300"
               className="flex items-center gap-2.5 text-xs sm:text-sm text-silver-muted hover:text-[#DFBA73] transition-colors group"
             >
               <Phone className="w-4 h-4 text-silver-muted group-hover:text-[#DFBA73] shrink-0" strokeWidth={1.7} />
-              <span>+43 6542 122456</span>
+              <span>+43 660 2276300</span>
             </a>
             <a
-              href="mailto:info@firstclassdrive.at"
+              href="mailto:info@zelttaxi.at"
               className="flex items-center gap-2.5 text-xs sm:text-sm text-silver-muted hover:text-[#DFBA73] transition-colors group"
             >
               <Mail className="w-4 h-4 text-silver-muted group-hover:text-[#DFBA73] shrink-0" strokeWidth={1.7} />
-              <span>info@firstclassdrive.at</span>
+              <span>info@zelttaxi.at</span>
             </a>
           </div>
 
