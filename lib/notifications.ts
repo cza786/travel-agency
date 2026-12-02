@@ -6,11 +6,17 @@ export const DISPATCH_WHATSAPP_PHONE = (
   process.env.WHATSAPP_NOTIFY_TO || "436602276300"
 ).replace(/[^0-9]/g, "");
 
-export const DISPATCH_EMAIL =
-  process.env.NOTIFICATION_EMAIL || "info@taxizell.at";
+export const DISPATCH_EMAIL = (
+  process.env.NOTIFICATION_EMAIL || "info@taxizell.at"
+)
+  .replace(/^["']|["']$/g, "")
+  .trim();
 
-export const RESEND_FROM_EMAIL =
-  process.env.RESEND_FROM_EMAIL || "First Class Drive <info@taxizell.at>";
+export const RESEND_FROM_EMAIL = (
+  process.env.RESEND_FROM_EMAIL || "First Class Drive <info@taxizell.at>"
+)
+  .replace(/^["']|["']$/g, "")
+  .trim();
 
 export function normalizeInternationalWhatsAppDigits(phone: string): string {
   const digits = normalizeWhatsAppDigits(phone);
@@ -254,7 +260,46 @@ async function deliverWhatsAppViaProvider(
     }
   }
 
-  // 3. CallMeBot API (dispatch phone only; API keys are bound to a single registered recipient)
+  // 3. TextMeBot API (sends from your connected WhatsApp number to any recipient)
+  const textMeBotKey = process.env.TEXTMEBOT_API_KEY?.trim();
+  if (textMeBotKey) {
+    try {
+      const url = `https://api.textmebot.com/send.php?recipient=${encodeURIComponent(
+        `+${phoneDigits}`
+      )}&apikey=${encodeURIComponent(textMeBotKey)}&text=${encodeURIComponent(
+        message
+      )}&json=yes`;
+      const res = await fetch(url);
+      const rawText = await res.text();
+      if (!res.ok) {
+        console.error("TextMeBot WhatsApp error:", res.status, rawText);
+        return { sent: false, provider: "textmebot", error: `HTTP ${res.status}` };
+      }
+      try {
+        const parsed = JSON.parse(rawText) as { status?: string; message?: string };
+        if (parsed.status && parsed.status.toLowerCase() !== "success") {
+          console.error("TextMeBot API error:", parsed);
+          return {
+            sent: false,
+            provider: "textmebot",
+            error: parsed.message || "TextMeBot returned error",
+          };
+        }
+      } catch {
+        if (/error|not connected|invalid/i.test(rawText)) {
+          console.error("TextMeBot API error:", rawText);
+          return { sent: false, provider: "textmebot", error: rawText.slice(0, 120) };
+        }
+      }
+      return { sent: true, provider: "textmebot" };
+    } catch (err) {
+      const errMsg = err instanceof Error ? err.message : "Request failed";
+      console.error("TextMeBot request failed:", err);
+      return { sent: false, provider: "textmebot", error: errMsg };
+    }
+  }
+
+  // 4. CallMeBot API (dispatch phone only; API keys are bound to a single registered recipient)
   const callMeBotKey = process.env.CALLMEBOT_API_KEY;
   if (options.allowCallMeBot && callMeBotKey) {
     try {
@@ -275,7 +320,7 @@ async function deliverWhatsAppViaProvider(
     }
   }
 
-  // 4. Generic Webhook (e.g. n8n, Evolution API, WPPConnect on VPS)
+  // 5. Generic Webhook (e.g. n8n, Evolution API, WPPConnect on VPS)
   const webhookUrl = process.env.WHATSAPP_WEBHOOK_URL;
   if (webhookUrl) {
     try {

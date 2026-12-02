@@ -167,6 +167,15 @@ function AdminBookingsContent({ initialQuery }: { initialQuery: string }) {
     }
 
     try {
+      const res = await fetch("/api/admin/bookings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type: "booking", id: bookingId, status: newStatus }),
+      });
+      if (!res.ok) {
+        const errJson = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(errJson.error || `HTTP ${res.status}`);
+      }
       await patchInquiryStatus(
         "booking",
         bookingId,
@@ -193,6 +202,15 @@ function AdminBookingsContent({ initialQuery }: { initialQuery: string }) {
     }
 
     try {
+      const res = await fetch("/api/admin/bookings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type: "rental", id: rentalId, status: newStatus }),
+      });
+      if (!res.ok) {
+        const errJson = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(errJson.error || `HTTP ${res.status}`);
+      }
       await patchInquiryStatus(
         "rental",
         rentalId,
@@ -218,6 +236,15 @@ function AdminBookingsContent({ initialQuery }: { initialQuery: string }) {
     }
 
     try {
+      const res = await fetch("/api/admin/bookings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type: "message", id: messageId, status: newStatus }),
+      });
+      if (!res.ok) {
+        const errJson = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(errJson.error || `HTTP ${res.status}`);
+      }
       await patchInquiryStatus("message", messageId, newStatus);
     } catch (err) {
       setMessages(previous);
@@ -330,65 +357,87 @@ function AdminBookingsContent({ initialQuery }: { initialQuery: string }) {
         </div>
       )}
 
-      {statusNotice && (
-        <div className="p-4 rounded-xl bg-[#0D2016] border border-emerald-700/50 text-emerald-100 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-start sm:items-center gap-2.5">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5 sm:mt-0" />
-            <div className="space-y-1">
-              <p className="font-semibold text-white">
-                {statusNotice.label} marked as{" "}
-                <span className="capitalize text-[#DFBA73]">{statusNotice.status}</span>
-              </p>
-              <p className="text-[11px] text-emerald-200/80 flex flex-wrap items-center gap-x-3 gap-y-1">
-                <span>
-                  Email ({statusNotice.notification.customerEmail}):{" "}
-                  {statusNotice.notification.email?.sent
-                    ? "Sent"
-                    : statusNotice.notification.email?.simulated
-                    ? "Simulated (RESEND_API_KEY not set)"
-                    : statusNotice.notification.email?.disabled
-                    ? "Disabled in Settings"
-                    : statusNotice.notification.email?.error || "Skipped"}
-                </span>
-                <span>•</span>
-                <span>
-                  WhatsApp ({statusNotice.notification.customerPhone}):{" "}
-                  {statusNotice.notification.whatsapp?.sent
-                    ? `Sent (${statusNotice.notification.whatsapp.provider})`
-                    : statusNotice.notification.whatsapp?.disabled
-                    ? "Disabled in Settings"
-                    : statusNotice.notification.whatsapp?.whatsappUrl
-                    ? "Ready to send manually"
-                    : statusNotice.notification.whatsapp?.error || "Skipped"}
-                </span>
-              </p>
+      {statusNotice && (() => {
+        const emailFailed = Boolean(statusNotice.notification.email?.error);
+        const emailSent = Boolean(statusNotice.notification.email?.sent);
+        return (
+          <div
+            className={`p-4 rounded-xl border text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${emailFailed
+              ? "bg-amber-950/35 border-amber-700/50 text-amber-100"
+              : "bg-[#0D2016] border-emerald-700/50 text-emerald-100"
+              }`}
+          >
+            <div className="flex items-start sm:items-center gap-2.5">
+              {emailFailed ? (
+                <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5 sm:mt-0" />
+              ) : (
+                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5 sm:mt-0" />
+              )}
+              <div className="space-y-1">
+                <p className="font-semibold text-white">
+                  {statusNotice.label} marked as{" "}
+                  <span className="capitalize text-[#DFBA73]">{statusNotice.status}</span>
+                </p>
+                <p
+                  className={`text-[11px] flex flex-wrap items-center gap-x-3 gap-y-1 ${emailFailed ? "text-amber-200/90" : "text-emerald-200/80"
+                    }`}
+                >
+                  <span>
+                    Email ({statusNotice.notification.customerEmail}):{" "}
+                    {emailSent
+                      ? "Sent via Resend"
+                      : statusNotice.notification.email?.simulated
+                        ? "Simulated (RESEND_API_KEY not set)"
+                        : statusNotice.notification.email?.disabled
+                          ? "Disabled in Settings"
+                          : statusNotice.notification.email?.error || "Skipped"}
+                  </span>
+                  {statusNotice.notification.whatsapp?.sent ? (
+                    <>
+                      <span>•</span>
+                      <span>
+                        WhatsApp ({statusNotice.notification.customerPhone}): Sent (
+                        {statusNotice.notification.whatsapp.provider})
+                      </span>
+                    </>
+                  ) : statusNotice.notification.whatsapp?.error ? (
+                    <>
+                      <span>•</span>
+                      <span>
+                        WhatsApp ({statusNotice.notification.customerPhone}):{" "}
+                        {statusNotice.notification.whatsapp.error}
+                      </span>
+                    </>
+                  ) : null}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              {!statusNotice.notification.whatsapp?.sent &&
+                statusNotice.notification.whatsapp?.whatsappUrl && (
+                  <a
+                    href={statusNotice.notification.whatsapp.whatsappUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#25D366] hover:bg-[#20BD5A] text-black font-bold text-[11px] transition-colors"
+                  >
+                    <span>Send WhatsApp</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                )}
+              <button
+                type="button"
+                onClick={() => setStatusNotice(null)}
+                aria-label="Dismiss notification"
+                className="p-1 rounded-lg text-gray-300 hover:text-white hover:bg-white/10 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
           </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            {!statusNotice.notification.whatsapp?.sent &&
-              statusNotice.notification.whatsapp?.whatsappUrl && (
-                <a
-                  href={statusNotice.notification.whatsapp.whatsappUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#25D366] hover:bg-[#20BD5A] text-black font-bold text-[11px] transition-colors"
-                >
-                  <span>Send WhatsApp</span>
-                  <ExternalLink className="w-3 h-3" />
-                </a>
-              )}
-            <button
-              type="button"
-              onClick={() => setStatusNotice(null)}
-              aria-label="Dismiss notification"
-              className="p-1 rounded-lg text-emerald-200/70 hover:text-white hover:bg-emerald-900/50 cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* Main Tab Navigation */}
       <div className="flex items-center gap-2 border-b border-[#1C2433] pb-2 overflow-x-auto select-none">
