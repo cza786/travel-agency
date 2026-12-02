@@ -2,22 +2,24 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import { Link, usePathname } from "@/i18n/routing";
-import { useTranslations, useLocale } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Menu, X, Phone, ShieldCheck, Calendar, ChevronRight, ChevronDown } from "lucide-react";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 import { Logo } from "./Logo";
 import { LanguageSelector } from "./LanguageSelector";
 import { useBookingModal } from "./BookingModal";
+import { useSiteSettings } from "@/lib/useSiteSettings";
+import { normalizeTelHref, normalizeWhatsAppDigits } from "@/lib/settings";
 
 export function Navbar() {
   const t = useTranslations("nav");
   const tCommon = useTranslations("common");
   const pathname = usePathname();
-  const locale = useLocale();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [servicesDropdownOpen, setServicesDropdownOpen] = useState(false);
   const [drawerServicesOpen, setDrawerServicesOpen] = useState(false);
   const { openBooking } = useBookingModal();
+  const { settings } = useSiteSettings();
   const dropdownRef = useRef<HTMLDivElement>(null);
   const dropdownTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -70,12 +72,12 @@ export function Navbar() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Auto-expand drawer services section if on a services page
-  useEffect(() => {
-    if (drawerOpen && isServicesActive) {
+  const openMobileDrawer = () => {
+    if (isServicesActive) {
       setDrawerServicesOpen(true);
     }
-  }, [drawerOpen, isServicesActive]);
+    setDrawerOpen(true);
+  };
 
   const handleDropdownEnter = () => {
     if (dropdownTimeoutRef.current) {
@@ -228,7 +230,7 @@ export function Navbar() {
             <div className="flex lg:hidden items-center ml-1">
               <button
                 type="button"
-                onClick={() => setDrawerOpen(true)}
+                onClick={openMobileDrawer}
                 className="p-1.5 rounded-lg text-platinum-mid hover:text-white hover:bg-graphite transition-colors focus:outline-none"
                 aria-label="Navigation Menu"
               >
@@ -394,15 +396,15 @@ export function Navbar() {
             {/* Quick Contact & Dispatch Info */}
             <div className="pt-6 border-t border-hairline flex flex-col gap-3">
               <a
-                href="tel:+436602276300"
+                href={normalizeTelHref(settings.phoneNumber)}
                 className="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-graphite border border-hairline text-platinum-light text-xs font-medium hover:border-platinum-dark transition-colors"
               >
                 <Phone className="w-4 h-4 text-platinum-mid" strokeWidth={1.5} />
-                <span>+43 660 2276300 (24/7)</span>
+                <span>{settings.phoneNumber} ({settings.openingHours})</span>
               </a>
 
               <a
-                href="https://wa.me/436602276300"
+                href={`https://wa.me/${normalizeWhatsAppDigits(settings.whatsappNumber || settings.phoneNumber)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-whatsapp/15 border border-whatsapp/30 text-white text-xs font-medium hover:bg-whatsapp/25 transition-colors"

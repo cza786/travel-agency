@@ -1,31 +1,22 @@
-import { NextResponse } from "next/server";
-import { query } from "@/lib/db";
+import { NextRequest, NextResponse } from "next/server";
 import { getAdminSession } from "@/app/admin/actions/auth";
+import { getDashboardData } from "@/lib/store";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   const session = await getAdminSession();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  try {
-    const [bRows, bCount, rRows, rCount, cCount] = await Promise.all([
-      query(`SELECT * FROM public.bookings ORDER BY created_at DESC LIMIT 6`),
-      query<{ count: number }>(`SELECT COUNT(*)::int AS count FROM public.bookings`),
-      query(`SELECT * FROM public.rentals ORDER BY created_at DESC LIMIT 6`),
-      query<{ count: number }>(`SELECT COUNT(*)::int AS count FROM public.rentals`),
-      query<{ count: number }>(`SELECT COUNT(*)::int AS count FROM public.contact_messages`),
-    ]);
+  const rangeParam = request.nextUrl.searchParams.get("range");
+  const rangeDays: 7 | 30 = rangeParam === "30d" ? 30 : 7;
 
-    return NextResponse.json({
-      bookings: bRows.rows,
-      bookingsCount: bCount.rows[0]?.count ?? 0,
-      rentals: rRows.rows,
-      rentalsCount: rCount.rows[0]?.count ?? 0,
-      messagesCount: cCount.rows[0]?.count ?? 0,
-    });
+  try {
+    const dashboard = await getDashboardData(rangeDays);
+    return NextResponse.json(dashboard);
   } catch (err) {
-    console.error("PostgreSQL GET /api/admin/dashboard error:", err);
-    return NextResponse.json({ error: "Database error" }, { status: 500 });
+    const message = err instanceof Error ? err.message : "Database error";
+    console.error("GET /api/admin/dashboard error:", err);
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

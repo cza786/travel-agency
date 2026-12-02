@@ -1,9 +1,11 @@
+"use client";
+
 import React from "react";
 import Image from "next/image";
+import { useSiteSettings } from "@/lib/useSiteSettings";
 
 interface LogoProps {
   className?: string;
-  variant?: "full" | "icon";
   size?: "default" | "navbar" | "footer" | "large";
   imgClassName?: string;
   width?: number;
@@ -13,14 +15,14 @@ interface LogoProps {
 
 export function Logo({
   className = "",
-  variant = "full",
   size = "default",
   imgClassName = "",
   width,
   height,
   priority = true,
 }: LogoProps) {
-  // Size presets for prominent brand visibility
+  const { settings } = useSiteSettings();
+
   let sizeClasses = "h-9 sm:h-10 md:h-11 lg:h-12";
   let defaultWidth = 190;
   let defaultHeight = 75;
@@ -39,14 +41,18 @@ export function Logo({
     defaultHeight = 110;
   }
 
+  const logoSrc = settings.logoUrl || "/images/logo.png";
+
   return (
     <div className={`relative inline-flex items-center justify-center select-none ${className}`}>
       <Image
-        src="/images/logo.png"
-        alt="First Class Drive - VIP Chauffeur & Transfers Zell am See"
+        key={logoSrc}
+        src={logoSrc}
+        alt={`${settings.companyName} - VIP Chauffeur & Transfers Zell am See`}
         width={width || defaultWidth}
         height={height || defaultHeight}
         priority={priority}
+        unoptimized={logoSrc.startsWith("data:") || logoSrc.startsWith("http") || logoSrc.endsWith(".svg")}
         className={`w-auto ${imgClassName || sizeClasses} max-w-full object-contain filter drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]`}
       />
     </div>

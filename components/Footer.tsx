@@ -5,11 +5,13 @@ import { Link } from "@/i18n/routing";
 import { useTranslations } from "next-intl";
 import { Phone, Mail } from "lucide-react";
 import { Logo } from "./Logo";
+import { useSiteSettings } from "@/lib/useSiteSettings";
+import { normalizeTelHref } from "@/lib/settings";
 
 export function Footer() {
   const t = useTranslations("footer");
   const tNav = useTranslations("nav");
-  const tContact = useTranslations("contact");
+  const { settings } = useSiteSettings();
 
   const currentYear = new Date().getFullYear();
 
@@ -67,18 +69,18 @@ export function Footer() {
               {t("contact")}
             </h4>
             <a
-              href="tel:+436602276300"
+              href={normalizeTelHref(settings.phoneNumber)}
               className="flex items-center gap-2.5 text-xs sm:text-sm text-silver-muted hover:text-[#DFBA73] transition-colors group"
             >
               <Phone className="w-4 h-4 text-silver-muted group-hover:text-[#DFBA73] shrink-0" strokeWidth={1.7} />
-              <span>+43 660 2276300</span>
+              <span>{settings.phoneNumber}</span>
             </a>
             <a
-              href="mailto:info@zelttaxi.at"
+              href={`mailto:${settings.supportEmail}`}
               className="flex items-center gap-2.5 text-xs sm:text-sm text-silver-muted hover:text-[#DFBA73] transition-colors group"
             >
               <Mail className="w-4 h-4 text-silver-muted group-hover:text-[#DFBA73] shrink-0" strokeWidth={1.7} />
-              <span>info@zelttaxi.at</span>
+              <span>{settings.supportEmail}</span>
             </a>
           </div>
 
@@ -130,7 +132,7 @@ export function Footer() {
         {/* Bottom bar */}
         <div className="pt-6 border-t border-hairline/60 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-silver-muted">
           <div>
-            © {currentYear} First Class Drive. {t("rights")}
+            © {currentYear} {settings.companyName}. {t("rights")}
           </div>
           <div className="flex items-center gap-3">
             <span className="hover:text-white cursor-pointer transition-colors">{t("privacy")}</span>

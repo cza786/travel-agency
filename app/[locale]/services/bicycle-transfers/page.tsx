@@ -74,7 +74,7 @@ export default async function BicycleTransfersPage({
           "@type": "LocalBusiness",
           "name": "First Class Drive",
           "telephone": "+43 660 2276300",
-          "email": "info@zelttaxi.at",
+          "email": "info@taxizell.at",
           "address": {
             "@type": "PostalAddress",
             "addressLocality": "Zell am See",

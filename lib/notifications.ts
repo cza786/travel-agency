@@ -1,17 +1,39 @@
 import { Resend } from "resend";
+import { getSiteSettings } from "@/lib/store";
+import { normalizeWhatsAppDigits } from "@/lib/settings";
 
 export const DISPATCH_WHATSAPP_PHONE = (
   process.env.WHATSAPP_NOTIFY_TO || "436602276300"
 ).replace(/[^0-9]/g, "");
 
 export const DISPATCH_EMAIL =
-  process.env.NOTIFICATION_EMAIL || "info@zelttaxi.at";
+  process.env.NOTIFICATION_EMAIL || "info@taxizell.at";
 
 export const RESEND_FROM_EMAIL =
-  process.env.RESEND_FROM_EMAIL || "First Class Drive <onboarding@resend.dev>";
+  process.env.RESEND_FROM_EMAIL || "First Class Drive <info@taxizell.at>";
 
-export function buildWhatsAppUrl(message: string): string {
-  return `https://wa.me/${DISPATCH_WHATSAPP_PHONE}?text=${encodeURIComponent(message)}`;
+export function buildWhatsAppUrl(message: string, phoneOverride?: string): string {
+  const digits = normalizeWhatsAppDigits(phoneOverride || DISPATCH_WHATSAPP_PHONE);
+  return `https://wa.me/${digits || DISPATCH_WHATSAPP_PHONE}?text=${encodeURIComponent(message)}`;
+}
+
+async function resolveNotificationConfig() {
+  try {
+    const { settings } = await getSiteSettings();
+    return {
+      dispatchEmail: settings.supportEmail || DISPATCH_EMAIL,
+      whatsappPhone: normalizeWhatsAppDigits(settings.whatsappNumber || settings.phoneNumber) || DISPATCH_WHATSAPP_PHONE,
+      emailEnabled: settings.emailNotifications,
+      whatsappEnabled: settings.whatsappNotifications,
+    };
+  } catch {
+    return {
+      dispatchEmail: DISPATCH_EMAIL,
+      whatsappPhone: DISPATCH_WHATSAPP_PHONE,
+      emailEnabled: true,
+      whatsappEnabled: true,
+    };
+  }
 }
 
 interface DispatchEmailOptions {
@@ -29,10 +51,13 @@ export async function sendDispatchEmail({
   customerCopyTo,
   customerCopySubject,
 }: DispatchEmailOptions): Promise<void> {
+  const cfg = await resolveNotificationConfig();
+  if (!cfg.emailEnabled) return;
+
   const resendApiKey = process.env.RESEND_API_KEY;
   if (!resendApiKey) {
     console.log(
-      `[EMAIL SIMULATION] Target: ${DISPATCH_EMAIL} | Subject: ${subject}. Set RESEND_API_KEY to send live emails.`
+      `[EMAIL SIMULATION] Target: ${cfg.dispatchEmail} | Subject: ${subject}. Set RESEND_API_KEY to send live emails.`
     );
     return;
   }
@@ -41,7 +66,7 @@ export async function sendDispatchEmail({
     const resend = new Resend(resendApiKey);
     const { error } = await resend.emails.send({
       from: RESEND_FROM_EMAIL,
-      to: [DISPATCH_EMAIL],
+      to: [cfg.dispatchEmail],
       replyTo,
       subject,
       html,
@@ -53,14 +78,17 @@ export async function sendDispatchEmail({
 
     if (customerCopyTo && customerCopySubject) {
       try {
-        await resend.emails.send({
+        const { error: customerError } = await resend.emails.send({
           from: RESEND_FROM_EMAIL,
           to: [customerCopyTo],
           subject: customerCopySubject,
           html,
         });
-      } catch {
-        // Non-fatal: customer confirmation copy failure shouldn't block booking
+        if (customerError) {
+          console.error("Resend customer copy error:", customerError);
+        }
+      } catch (customerErr) {
+        console.error("Resend customer copy failed:", customerErr);
       }
     }
   } catch (err) {
@@ -69,11 +97,13 @@ export async function sendDispatchEmail({
 }
 
 /**
- * Automatically sends a WhatsApp message to DISPATCH_WHATSAPP_PHONE (+43 660 2276300)
+ * Automatically sends a WhatsApp message to the configured dispatch WhatsApp number
  * using the configured server-side provider (Meta Cloud API, Twilio, CallMeBot, or custom webhook).
  */
 export async function sendAutomaticWhatsApp(message: string): Promise<void> {
-  const phone = DISPATCH_WHATSAPP_PHONE;
+  const cfg = await resolveNotificationConfig();
+  if (!cfg.whatsappEnabled) return;
+  const phone = cfg.whatsappPhone;
 
   // 1. Meta WhatsApp Cloud API
   const cloudToken = process.env.WHATSAPP_CLOUD_ACCESS_TOKEN;

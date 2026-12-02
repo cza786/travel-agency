@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   Plane,
   Car,
@@ -16,6 +16,7 @@ import {
   ChevronRight,
   Check,
   RefreshCw,
+  AlertCircle,
 } from "lucide-react";
 import {
   PricingEntry,
@@ -25,13 +26,35 @@ import {
   deleteLivePrice,
 } from "@/lib/pricing";
 
+const ITEMS_PER_PAGE = 15;
+
+function parsePriceNumber(raw: string): number {
+  const cleaned = raw.replace(/[^0-9.,]/g, "");
+  if (!cleaned) return 0;
+  // Handle European formats like "1.200" or "€ 8,80"
+  if (cleaned.includes(",") && cleaned.includes(".")) {
+    return parseFloat(cleaned.replace(/\./g, "").replace(",", ".")) || 0;
+  }
+  if (cleaned.includes(",")) {
+    return parseFloat(cleaned.replace(",", ".")) || 0;
+  }
+  // Single dot with 3 trailing digits like "1.200" -> 1200
+  if (/^\d{1,3}(\.\d{3})+$/.test(cleaned)) {
+    return parseFloat(cleaned.replace(/\./g, "")) || 0;
+  }
+  return parseFloat(cleaned) || 0;
+}
+
 export default function AdminPricingPage() {
   const [prices, setPrices] = useState<PricingEntry[]>(DEFAULT_PRICES);
   const [activeTab, setActiveTab] = useState<
-    "all" | "service" | "fixed_route" | "airport_route" | "km_rate"
+    "all" | "service" | "fixed_route" | "airport_route" | "km_rate" | "taximeter"
   >("all");
-  const [loading, setLoading] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [successNotice, setSuccessNotice] = useState<string | null>(null);
+  const [errorNotice, setErrorNotice] = useState<string | null>(null);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<PricingEntry | null>(null);
@@ -39,19 +62,24 @@ export default function AdminPricingPage() {
 
   const [formService, setFormService] = useState("");
   const [formPrice, setFormPrice] = useState("");
+  const [formDescription, setFormDescription] = useState("");
   const [formCategory, setFormCategory] = useState<PricingEntry["category"]>("service");
   const [formStatus, setFormStatus] = useState<"Active" | "Inactive">("Active");
   const [formIcon, setFormIcon] = useState<PricingEntry["iconType"]>("car");
 
-  const loadData = async () => {
-    setLoading(true);
-    const data = await getLivePrices();
-    setPrices(data);
-    setLoading(false);
-  };
+  const loadData = useCallback(async () => {
+    try {
+      const data = await getLivePrices();
+      setPrices(data);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    loadData();
+    const t = setTimeout(() => {
+      void loadData();
+    }, 0);
 
     const handleSync = (e: Event) => {
       const customEvent = e as CustomEvent<PricingEntry[]>;
@@ -60,16 +88,21 @@ export default function AdminPricingPage() {
       }
     };
     window.addEventListener("fcd_pricing_updated", handleSync);
-    return () => window.removeEventListener("fcd_pricing_updated", handleSync);
-  }, []);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("fcd_pricing_updated", handleSync);
+    };
+  }, [loadData]);
 
   const openAddModal = () => {
     setEditingItem(null);
     setFormService("");
     setFormPrice("");
-    setFormCategory("service");
+    setFormDescription("");
+    setFormCategory(activeTab === "all" ? "service" : activeTab);
     setFormStatus("Active");
     setFormIcon("car");
+    setErrorNotice(null);
     setModalOpen(true);
   };
 
@@ -77,49 +110,68 @@ export default function AdminPricingPage() {
     setEditingItem(item);
     setFormService(item.service);
     setFormPrice(item.price);
+    setFormDescription(item.description || "");
     setFormCategory(item.category);
     setFormStatus(item.status);
     setFormIcon(item.iconType);
+    setErrorNotice(null);
     setModalOpen(true);
   };
 
   const confirmDeleteAction = async () => {
     if (!deleteTarget) return;
-    await deleteLivePrice(deleteTarget.id);
-    setPrices((prev) => prev.filter((p) => p.id !== deleteTarget.id));
-    setSuccessNotice(`Tariff for "${deleteTarget.service}" deleted.`);
+    setSaving(true);
+    setErrorNotice(null);
+    const res = await deleteLivePrice(deleteTarget.id);
+    setSaving(false);
+
+    if (!res.success) {
+      setErrorNotice(res.error || "Failed to delete price from database.");
+      setDeleteTarget(null);
+      return;
+    }
+
+    if (res.prices) {
+      setPrices(res.prices);
+    } else {
+      setPrices((prev) => prev.filter((p) => p.id !== deleteTarget.id));
+    }
+    setSuccessNotice(`Tariff for "${deleteTarget.service}" deleted and synced to customer site.`);
     setDeleteTarget(null);
-    setTimeout(() => setSuccessNotice(null), 3000);
+    setTimeout(() => setSuccessNotice(null), 3500);
   };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSaving(true);
+    setErrorNotice(null);
 
-    // Extract numeric value
-    const numeric = parseFloat(formPrice.replace(/[^0-9.]/g, "")) || 0;
-
+    const numeric = parsePriceNumber(formPrice);
     const entryToSave: PricingEntry = {
-      id: editingItem ? editingItem.id : `price-${Date.now()}`,
-      service: formService,
-      price: formPrice,
+      id: editingItem ? editingItem.id : `${formCategory.slice(0, 3)}-${Date.now()}`,
+      service: formService.trim(),
+      price: formPrice.trim(),
       numericPrice: numeric,
       category: formCategory,
       status: formStatus,
       iconType: formIcon,
       unit: formCategory === "km_rate" ? "€ / km" : undefined,
+      description: formDescription.trim() || undefined,
     };
 
-    await updateLivePrice(entryToSave);
+    const res = await updateLivePrice(entryToSave);
+    setSaving(false);
 
-    setPrices((prev) => {
-      const exists = prev.some((p) => p.id === entryToSave.id);
-      return exists
-        ? prev.map((p) => (p.id === entryToSave.id ? entryToSave : p))
-        : [...prev, entryToSave];
-    });
+    if (!res.success) {
+      setErrorNotice(res.error || "Failed to save price to database.");
+      return;
+    }
 
+    if (res.prices) {
+      setPrices(res.prices);
+    }
     setModalOpen(false);
-    setSuccessNotice(`Price for "${formService}" updated to ${formPrice} and synced live to website!`);
+    setSuccessNotice(`Price for "${entryToSave.service}" updated to ${entryToSave.price} and synced live to website!`);
     setTimeout(() => setSuccessNotice(null), 4000);
   };
 
@@ -145,6 +197,11 @@ export default function AdminPricingPage() {
     return p.category === activeTab;
   });
 
+  const totalPages = Math.max(1, Math.ceil(filteredPrices.length / ITEMS_PER_PAGE));
+  const safePage = Math.min(currentPage, totalPages);
+  const startIdx = (safePage - 1) * ITEMS_PER_PAGE;
+  const paginatedPrices = filteredPrices.slice(startIdx, startIdx + ITEMS_PER_PAGE);
+
   return (
     <div className="space-y-7">
       {/* Page Header */}
@@ -160,7 +217,10 @@ export default function AdminPricingPage() {
 
         <div className="flex items-center gap-2.5">
           <button
-            onClick={loadData}
+            onClick={() => {
+              setLoading(true);
+              void loadData();
+            }}
             title="Refresh prices from database"
             className="p-2.5 rounded-xl bg-[#131926] border border-[#212B3D] text-gray-300 hover:text-white hover:bg-[#1A2233] transition-colors cursor-pointer"
           >
@@ -184,6 +244,13 @@ export default function AdminPricingPage() {
         </div>
       )}
 
+      {errorNotice && (
+        <div className="p-3.5 rounded-xl bg-red-950/40 border border-red-800/60 text-red-200 text-xs flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+          <span>{errorNotice}</span>
+        </div>
+      )}
+
       {/* Category Tabs */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1 select-none">
         {[
@@ -196,7 +263,10 @@ export default function AdminPricingPage() {
         ].map((tab) => (
           <button
             key={tab.key}
-            onClick={() => setActiveTab(tab.key as typeof activeTab)}
+            onClick={() => {
+              setActiveTab(tab.key as typeof activeTab);
+              setCurrentPage(1);
+            }}
             className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap cursor-pointer transition-all ${
               activeTab === tab.key
                 ? "bg-[#DFBA73] text-black shadow-sm"
@@ -222,39 +292,29 @@ export default function AdminPricingPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#161D29] text-xs sm:text-sm text-gray-200">
-              {filteredPrices.map((item) => (
-                <tr
-                  key={item.id}
-                  className="hover:bg-[#111723] transition-colors"
-                >
-                  {/* Service Icon & Name */}
+              {paginatedPrices.map((item) => (
+                <tr key={item.id} className="hover:bg-[#111723] transition-colors">
                   <td className="py-4 px-6">
                     <div className="flex items-center gap-3.5">
                       <div className="w-9 h-9 rounded-xl bg-[#161D2A] border border-[#232D3F] flex items-center justify-center shrink-0">
                         {renderIcon(item.iconType)}
                       </div>
                       <div>
-                        <span className="font-semibold text-white block">
-                          {item.service}
-                        </span>
-                        <span className="text-[10px] text-gray-500 font-mono">
-                          ID: {item.id}
-                        </span>
+                        <span className="font-semibold text-white block">{item.service}</span>
+                        {item.description && (
+                          <span className="text-[11px] text-gray-400 block">{item.description}</span>
+                        )}
+                        <span className="text-[10px] text-gray-500 font-mono">ID: {item.id}</span>
                       </div>
                     </div>
                   </td>
 
-                  {/* Category */}
                   <td className="py-4 px-6 text-xs text-gray-400 capitalize">
                     {item.category.replace("_", " ")}
                   </td>
 
-                  {/* Price */}
-                  <td className="py-4 px-6 font-semibold text-[#DFBA73]">
-                    {item.price}
-                  </td>
+                  <td className="py-4 px-6 font-semibold text-[#DFBA73]">{item.price}</td>
 
-                  {/* Status Badge */}
                   <td className="py-4 px-6">
                     {item.status === "Active" ? (
                       <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#0D2818] text-[#34D399] border border-[#059669]/30">
@@ -267,7 +327,6 @@ export default function AdminPricingPage() {
                     )}
                   </td>
 
-                  {/* Actions (Gold Pencil + Red Trash) */}
                   <td className="py-4 px-6 text-right">
                     <div className="inline-flex items-center gap-3">
                       <button
@@ -292,25 +351,46 @@ export default function AdminPricingPage() {
           </table>
         </div>
 
-        {/* Footer with Pagination matching design */}
+        {filteredPrices.length === 0 && (
+          <div className="py-12 text-center text-gray-500 text-xs">
+            No pricing entries in this category.
+          </div>
+        )}
+
         <div className="flex items-center justify-between px-6 py-4 border-t border-[#1A2230] text-xs text-gray-400 bg-[#0A0E16]">
           <span>
-            Showing 1–{filteredPrices.length} of {filteredPrices.length} items
+            Showing {filteredPrices.length === 0 ? 0 : startIdx + 1}–
+            {Math.min(startIdx + ITEMS_PER_PAGE, filteredPrices.length)} of {filteredPrices.length} items
           </span>
 
           <div className="flex items-center gap-1.5">
             <button
-              disabled
-              className="w-7 h-7 rounded-lg bg-[#121824] border border-[#222C3E] flex items-center justify-center text-gray-600 cursor-not-allowed"
+              type="button"
+              disabled={safePage <= 1}
+              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+              className="w-7 h-7 rounded-lg bg-[#121824] border border-[#222C3E] flex items-center justify-center text-gray-400 hover:text-white disabled:text-gray-600 disabled:cursor-not-allowed cursor-pointer"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
             </button>
-            <button className="w-7 h-7 rounded-lg bg-[#DFBA73] text-black font-bold flex items-center justify-center shadow-sm">
-              1
-            </button>
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
+              <button
+                key={pageNum}
+                type="button"
+                onClick={() => setCurrentPage(pageNum)}
+                className={`w-7 h-7 rounded-lg font-bold flex items-center justify-center cursor-pointer ${
+                  safePage === pageNum
+                    ? "bg-[#DFBA73] text-black shadow-sm"
+                    : "bg-[#121824] border border-[#222C3E] text-gray-400 hover:text-white"
+                }`}
+              >
+                {pageNum}
+              </button>
+            ))}
             <button
-              disabled
-              className="w-7 h-7 rounded-lg bg-[#121824] border border-[#222C3E] flex items-center justify-center text-gray-600 cursor-not-allowed"
+              type="button"
+              disabled={safePage >= totalPages}
+              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+              className="w-7 h-7 rounded-lg bg-[#121824] border border-[#222C3E] flex items-center justify-center text-gray-400 hover:text-white disabled:text-gray-600 disabled:cursor-not-allowed cursor-pointer"
             >
               <ChevronRight className="w-3.5 h-3.5" />
             </button>
@@ -346,7 +426,7 @@ export default function AdminPricingPage() {
                   required
                   value={formService}
                   onChange={(e) => setFormService(e.target.value)}
-                  placeholder="e.g. Airport Transfer or Salzburg → Zell am See"
+                  placeholder="e.g. Salzburg Flughafen → Zell am See"
                   className="w-full bg-[#131926] border border-[#222C3E] focus:border-[#DFBA73] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-gray-500 outline-none"
                 />
               </div>
@@ -384,6 +464,19 @@ export default function AdminPricingPage() {
                     <option value="taximeter">Taximeter Tariff</option>
                   </select>
                 </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-gray-300 mb-1.5">
+                  Description / Note (Optional)
+                </label>
+                <input
+                  type="text"
+                  value={formDescription}
+                  onChange={(e) => setFormDescription(e.target.value)}
+                  placeholder="e.g. je begonnene 97,78 m or distance note"
+                  className="w-full bg-[#131926] border border-[#222C3E] focus:border-[#DFBA73] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-gray-500 outline-none"
+                />
               </div>
 
               <div>
@@ -436,9 +529,10 @@ export default function AdminPricingPage() {
                 </button>
                 <button
                   type="submit"
-                  className="cursor-pointer px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#DFBA73] via-[#D5AC5E] to-[#B88E3E] text-[#0A0D14] font-bold text-xs shadow-md hover:brightness-105 active:scale-[0.99] transition-all"
+                  disabled={saving}
+                  className="cursor-pointer px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#DFBA73] via-[#D5AC5E] to-[#B88E3E] text-[#0A0D14] font-bold text-xs shadow-md hover:brightness-105 active:scale-[0.99] transition-all disabled:opacity-60"
                 >
-                  Save & Sync Price
+                  {saving ? "Saving..." : "Save & Sync Price"}
                 </button>
               </div>
             </form>
@@ -470,11 +564,14 @@ export default function AdminPricingPage() {
             <div className="p-4 rounded-xl bg-[#141B26] border border-[#20293B] my-4 space-y-1">
               <p className="text-xs text-gray-400">Target Service / Route:</p>
               <p className="text-sm font-bold text-white">{deleteTarget.service}</p>
-              <p className="text-xs font-semibold text-[#DFBA73] mt-1">Current Price: {deleteTarget.price}</p>
+              <p className="text-xs font-semibold text-[#DFBA73] mt-1">
+                Current Price: {deleteTarget.price}
+              </p>
             </div>
 
             <p className="text-xs text-gray-400 leading-relaxed mb-5">
-              Are you sure you want to delete this price tariff? This will immediately remove it from all website calculators and route listings.
+              Are you sure you want to delete this price tariff? This will immediately remove it
+              from all website calculators and route listings.
             </p>
 
             <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#1C2433]">
@@ -487,11 +584,12 @@ export default function AdminPricingPage() {
               </button>
               <button
                 type="button"
+                disabled={saving}
                 onClick={confirmDeleteAction}
-                className="cursor-pointer px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs shadow-lg shadow-red-950/40 active:scale-[0.99] transition-all flex items-center gap-2"
+                className="cursor-pointer px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs shadow-lg shadow-red-950/40 active:scale-[0.99] transition-all flex items-center gap-2 disabled:opacity-60"
               >
                 <Trash2 className="w-4 h-4" />
-                <span>Confirm Delete</span>
+                <span>{saving ? "Deleting..." : "Confirm Delete"}</span>
               </button>
             </div>
           </div>

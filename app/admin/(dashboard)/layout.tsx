@@ -15,5 +15,15 @@ export default async function AdminDashboardLayout({
     redirect("/admin/login");
   }
 
-  return <AdminDashboardShell>{children}</AdminDashboardShell>;
+  return (
+    <AdminDashboardShell
+      adminUser={{
+        name: session.name,
+        email: session.email,
+        role: session.role,
+      }}
+    >
+      {children}
+    </AdminDashboardShell>
+  );
 }

@@ -1,7 +1,7 @@
 "use server";
 
 import { rentalFormSchema, RentalResponse } from "@/lib/rentalSchema";
-import { query } from "@/lib/db";
+import { getSiteSettings, insertRental } from "@/lib/store";
 import { escapeHtml } from "@/lib/sanitize";
 import {
   buildWhatsAppUrl,
@@ -23,7 +23,6 @@ export async function submitRentalInquiry(formData: unknown): Promise<RentalResp
   const data = result.data;
   const referenceId = `FCD-RENT-${Math.floor(100000 + Math.random() * 900000)}`;
 
-  // Construct WhatsApp dispatch message
   const waMessage = [
     `*First Class Drive – Mietwagenanfrage #${referenceId}*`,
     `----------------------------------------`,
@@ -38,32 +37,37 @@ export async function submitRentalInquiry(formData: unknown): Promise<RentalResp
     .filter(Boolean)
     .join("\n");
 
-  const whatsappUrl = buildWhatsAppUrl(waMessage);
-
-  // Persist to PostgreSQL Database
+  let whatsappPhone: string | undefined;
+  let companyName = "First Class Drive";
   try {
-    await query(
-      `INSERT INTO public.rentals (
-        reference_id, name, email, phone, pickup, start_date, end_date, notes, locale, status
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
-      [
-        referenceId,
-        data.name,
-        data.email,
-        data.phone,
-        data.pickup,
-        data.startDate,
-        data.endDate,
-        data.notes || null,
-        data.locale,
-        "pending",
-      ]
-    );
-  } catch (dbErr) {
-    console.error("PostgreSQL rental insert error:", dbErr);
+    const { settings } = await getSiteSettings();
+    whatsappPhone = settings.whatsappNumber || settings.phoneNumber;
+    companyName = settings.companyName || companyName;
+  } catch {
+    // fallback to defaults
   }
 
-  // Email & WhatsApp Dispatch
+  const whatsappUrl = buildWhatsAppUrl(waMessage, whatsappPhone);
+
+  try {
+    const dbRes = await insertRental({
+      referenceId,
+      name: data.name,
+      email: data.email,
+      phone: data.phone,
+      pickup: data.pickup,
+      startDate: data.startDate,
+      endDate: data.endDate,
+      notes: data.notes,
+      locale: data.locale,
+    });
+    if (!dbRes.ok) {
+      console.error("Rental persistence failed:", dbRes.error);
+    }
+  } catch (dbErr) {
+    console.error("Rental persistence error:", dbErr);
+  }
+
   const safePickup = escapeHtml(data.pickup);
   const safeStartDate = escapeHtml(data.startDate);
   const safeEndDate = escapeHtml(data.endDate);
@@ -71,11 +75,12 @@ export async function submitRentalInquiry(formData: unknown): Promise<RentalResp
   const safeName = escapeHtml(data.name);
   const safeEmail = escapeHtml(data.email);
   const safePhone = escapeHtml(data.phone);
+  const safeCompany = escapeHtml(companyName);
 
   const htmlContent = `
         <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; background-color: #080A0C; color: #E4E7EC; border: 1px solid #2E343E; border-radius: 12px; overflow: hidden; padding: 24px;">
           <div style="text-align: center; padding-bottom: 20px; border-bottom: 1px solid #2E343E;">
-            <h1 style="color: #FFFFFF; font-size: 20px; letter-spacing: 2px; margin: 0 0 6px 0;">FIRST CLASS DRIVE</h1>
+            <h1 style="color: #FFFFFF; font-size: 20px; letter-spacing: 2px; margin: 0 0 6px 0;">${safeCompany.toUpperCase()}</h1>
             <p style="color: #DFBA73; font-size: 13px; font-weight: 600; margin: 0 0 4px 0;">MIETWAGEN & EXKLUSIVE FAHRZEUGVERMIETUNG</p>
             <p style="color: #9CA3AF; font-size: 12px; margin: 0;">Zell am See, Österreich • Mietwagenanfrage #${referenceId}</p>
           </div>
@@ -121,7 +126,7 @@ export async function submitRentalInquiry(formData: unknown): Promise<RentalResp
           </div>
 
           <div style="text-align: center; padding-top: 20px; border-top: 1px solid #2E343E; color: #6B7280; font-size: 12px;">
-            <p style="margin: 0;">First Class Drive • Zell am See, Österreich</p>
+            <p style="margin: 0;">${safeCompany} • Zell am See, Österreich</p>
           </div>
         </div>
       `;
@@ -132,7 +137,7 @@ export async function submitRentalInquiry(formData: unknown): Promise<RentalResp
       html: htmlContent,
       replyTo: data.email,
       customerCopyTo: data.email,
-      customerCopySubject: `Ihre Mietwagenanfrage #${referenceId} – First Class Drive Zell am See`,
+      customerCopySubject: `Ihre Mietwagenanfrage #${referenceId} – ${companyName} Zell am See`,
     }),
     sendAutomaticWhatsApp(waMessage),
   ]);

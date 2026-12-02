@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { query } from "@/lib/db";
 import { getAdminSession } from "@/app/admin/actions/auth";
+import {
+  deleteInquiry,
+  listAllInquiries,
+  updateInquiryStatus,
+} from "@/lib/store";
 
 const ALLOWED_STATUSES: Record<"booking" | "rental" | "message", readonly string[]> = {
   booking: ["pending", "confirmed", "completed", "cancelled"],
@@ -15,20 +19,12 @@ export async function GET() {
   }
 
   try {
-    const [bookingsRes, rentalsRes, messagesRes] = await Promise.all([
-      query(`SELECT * FROM public.bookings ORDER BY created_at DESC`),
-      query(`SELECT * FROM public.rentals ORDER BY created_at DESC`),
-      query(`SELECT * FROM public.contact_messages ORDER BY created_at DESC`),
-    ]);
-
-    return NextResponse.json({
-      bookings: bookingsRes.rows,
-      rentals: rentalsRes.rows,
-      messages: messagesRes.rows,
-    });
+    const data = await listAllInquiries();
+    return NextResponse.json(data);
   } catch (err) {
-    console.error("PostgreSQL GET /api/admin/bookings error:", err);
-    return NextResponse.json({ error: "Database error" }, { status: 500 });
+    const message = err instanceof Error ? err.message : "Database error";
+    console.error("GET /api/admin/bookings error:", err);
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }
 
@@ -54,17 +50,38 @@ export async function PATCH(request: NextRequest) {
       return NextResponse.json({ error: "Invalid status value." }, { status: 400 });
     }
 
-    if (type === "booking") {
-      await query(`UPDATE public.bookings SET status = $1 WHERE id = $2`, [status, id]);
-    } else if (type === "rental") {
-      await query(`UPDATE public.rentals SET status = $1 WHERE id = $2`, [status, id]);
-    } else {
-      await query(`UPDATE public.contact_messages SET status = $1 WHERE id = $2`, [status, id]);
-    }
-
+    await updateInquiryStatus(type, id, status);
     return NextResponse.json({ success: true });
   } catch (err) {
-    console.error("PostgreSQL PATCH /api/admin/bookings error:", err);
-    return NextResponse.json({ error: "Database error" }, { status: 500 });
+    const message = err instanceof Error ? err.message : "Database error";
+    console.error("PATCH /api/admin/bookings error:", err);
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+}
+
+export async function DELETE(request: NextRequest) {
+  const session = await getAdminSession();
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  try {
+    const type = request.nextUrl.searchParams.get("type") as
+      | "booking"
+      | "rental"
+      | "message"
+      | null;
+    const id = request.nextUrl.searchParams.get("id");
+
+    if (!type || !id || !(type in ALLOWED_STATUSES)) {
+      return NextResponse.json({ error: "Invalid delete parameters." }, { status: 400 });
+    }
+
+    await deleteInquiry(type, id);
+    return NextResponse.json({ success: true });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Database error";
+    console.error("DELETE /api/admin/bookings error:", err);
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

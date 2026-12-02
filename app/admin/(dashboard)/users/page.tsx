@@ -1,17 +1,16 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
-  Users,
   UserPlus,
   Shield,
   Mail,
   Phone,
-  MoreHorizontal,
   X,
   Check,
   Trash2,
-  Lock,
+  AlertCircle,
+  RefreshCw,
 } from "lucide-react";
 
 interface TeamMember {
@@ -21,89 +20,135 @@ interface TeamMember {
   role: string;
   status: "Active" | "Pending" | "Inactive";
   phone: string;
-  initials: string;
+}
+
+function getInitials(name: string, email: string): string {
+  const src = (name || email || "TM").trim();
+  const parts = src.split(/\s+/);
+  return (
+    parts
+      .map((n) => n[0])
+      .join("")
+      .substring(0, 2)
+      .toUpperCase() || "TM"
+  );
 }
 
 export default function AdminUsersPage() {
-  const [users, setUsers] = useState<TeamMember[]>([
-    {
-      id: "u1",
-      name: "Managing Director",
-      email: "office@firstclassdrive.at",
-      role: "Super Admin",
-      status: "Active",
-      phone: "+43 664 123 4567",
-      initials: "MD",
-    },
-    {
-      id: "u2",
-      name: "Lead Chauffeur Dispatch",
-      email: "dispatch@firstclassdrive.at",
-      role: "Operations Manager",
-      status: "Active",
-      phone: "+43 654 212 2456",
-      initials: "CD",
-    },
-    {
-      id: "u3",
-      name: "Accounting & Reservations",
-      email: "reservations@firstclassdrive.at",
-      role: "Billing & Invoicing",
-      status: "Active",
-      phone: "+43 662 123456",
-      initials: "AR",
-    },
-  ]);
+  const [users, setUsers] = useState<TeamMember[]>([]);
+  const [currentAdmin, setCurrentAdmin] = useState<{
+    name: string;
+    email: string;
+    role: string;
+  } | null>(null);
+  const [tableAvailable, setTableAvailable] = useState(true);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<TeamMember | null>(null);
   const [successBanner, setSuccessBanner] = useState<string | null>(null);
+  const [errorBanner, setErrorBanner] = useState<string | null>(null);
 
-  // Form states
   const [formName, setFormName] = useState("");
   const [formEmail, setFormEmail] = useState("");
   const [formPhone, setFormPhone] = useState("");
   const [formRole, setFormRole] = useState("Operations Manager");
 
-  const handleInvite = (e: React.FormEvent) => {
+  const loadUsers = useCallback(async () => {
+    try {
+      const res = await fetch("/api/admin/users", { cache: "no-store" });
+      if (!res.ok) {
+        const errJson = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(errJson.error || `HTTP ${res.status}`);
+      }
+      const data = (await res.json()) as {
+        members?: TeamMember[];
+        tableAvailable?: boolean;
+        currentAdmin?: { name: string; email: string; role: string };
+      };
+      setUsers(data.members ?? []);
+      setTableAvailable(data.tableAvailable !== false);
+      if (data.currentAdmin) setCurrentAdmin(data.currentAdmin);
+      setErrorBanner(null);
+    } catch (err) {
+      setErrorBanner(err instanceof Error ? err.message : "Failed to load team members.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    const t = setTimeout(() => {
+      void loadUsers();
+    }, 0);
+    return () => clearTimeout(t);
+  }, [loadUsers]);
+
+  const handleAddMember = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSaving(true);
+    setErrorBanner(null);
 
-    const initials = formName
-      .trim()
-      .split(" ")
-      .map((n) => n[0])
-      .join("")
-      .substring(0, 2)
-      .toUpperCase() || "TM";
+    try {
+      const res = await fetch("/api/admin/users", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: formName.trim(),
+          email: formEmail.trim(),
+          phone: formPhone.trim(),
+          role: formRole,
+        }),
+      });
+      const json = (await res.json().catch(() => ({}))) as {
+        member?: TeamMember;
+        error?: string;
+      };
+      if (!res.ok || !json.member) {
+        throw new Error(json.error || `HTTP ${res.status}`);
+      }
 
-    const newMember: TeamMember = {
-      id: `u-${Date.now()}`,
-      name: formName,
-      email: formEmail,
-      phone: formPhone || "+43 664 000 0000",
-      role: formRole,
-      status: "Active",
-      initials,
-    };
+      setUsers((prev) => [...prev, json.member!]);
+      setModalOpen(false);
+      setSuccessBanner(`${json.member.name} added to team directory.`);
+      setTimeout(() => setSuccessBanner(null), 4000);
 
-    setUsers((prev) => [...prev, newMember]);
-    setModalOpen(false);
-    setSuccessBanner(`Invitation sent to ${formEmail}!`);
-    setTimeout(() => setSuccessBanner(null), 4000);
-
-    // Reset form
-    setFormName("");
-    setFormEmail("");
-    setFormPhone("");
-    setFormRole("Operations Manager");
+      setFormName("");
+      setFormEmail("");
+      setFormPhone("");
+      setFormRole("Operations Manager");
+    } catch (err) {
+      setErrorBanner(err instanceof Error ? err.message : "Failed to add team member.");
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const confirmDeleteMember = () => {
+  const confirmDeleteMember = async () => {
     if (!deleteTarget) return;
-    setUsers((prev) => prev.filter((u) => u.id !== deleteTarget.id));
-    setSuccessBanner(`${deleteTarget.name} has been removed.`);
-    setDeleteTarget(null);
-    setTimeout(() => setSuccessBanner(null), 3000);
+    setSaving(true);
+    setErrorBanner(null);
+
+    try {
+      const res = await fetch(
+        `/api/admin/users?id=${encodeURIComponent(deleteTarget.id)}`,
+        { method: "DELETE" }
+      );
+      if (!res.ok) {
+        const errJson = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(errJson.error || `HTTP ${res.status}`);
+      }
+      setUsers((prev) => prev.filter((u) => u.id !== deleteTarget.id));
+      setSuccessBanner(`${deleteTarget.name} has been removed.`);
+      setDeleteTarget(null);
+      setTimeout(() => setSuccessBanner(null), 3000);
+    } catch (err) {
+      setErrorBanner(err instanceof Error ? err.message : "Failed to remove team member.");
+      setDeleteTarget(null);
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -119,19 +164,66 @@ export default function AdminUsersPage() {
           </p>
         </div>
 
-        <button
-          onClick={() => setModalOpen(true)}
-          className="cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#DFBA73] via-[#D5AC5E] to-[#B88E3E] text-[#0A0D14] font-bold text-xs sm:text-sm shadow-md hover:brightness-105 active:scale-[0.99] transition-all select-none self-start sm:self-auto"
-        >
-          <UserPlus className="w-4 h-4 text-black stroke-[3]" />
-          <span>Invite Member</span>
-        </button>
+        <div className="flex items-center gap-2.5 self-start sm:self-auto">
+          <button
+            type="button"
+            onClick={() => {
+              setLoading(true);
+              void loadUsers();
+            }}
+            className="p-2.5 rounded-xl bg-[#131926] border border-[#212B3D] text-gray-300 hover:text-white hover:bg-[#1A2233] transition-colors cursor-pointer"
+          >
+            <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin text-[#DFBA73]" : ""}`} />
+          </button>
+
+          <button
+            onClick={() => setModalOpen(true)}
+            className="cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#DFBA73] via-[#D5AC5E] to-[#B88E3E] text-[#0A0D14] font-bold text-xs sm:text-sm shadow-md hover:brightness-105 active:scale-[0.99] transition-all select-none"
+          >
+            <UserPlus className="w-4 h-4 text-black stroke-[3]" />
+            <span>Add Team Member</span>
+          </button>
+        </div>
       </div>
 
       {successBanner && (
         <div className="p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-800/60 text-emerald-200 text-xs flex items-center gap-2">
           <Check className="w-4 h-4 text-emerald-400 shrink-0" />
           <span>{successBanner}</span>
+        </div>
+      )}
+
+      {errorBanner && (
+        <div className="p-3.5 rounded-xl bg-red-950/40 border border-red-800/60 text-red-200 text-xs flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+          <span>{errorBanner}</span>
+        </div>
+      )}
+
+      {!tableAvailable && (
+        <div className="p-3.5 rounded-xl bg-amber-950/30 border border-amber-800/50 text-amber-200 text-xs">
+          Database table <code className="font-mono">public.admin_users</code> is not initialized yet. Run{" "}
+          <code className="font-mono">supabase/schema.sql</code> or configure <code className="font-mono">DATABASE_URL</code> to persist team members.
+        </div>
+      )}
+
+      {/* Active Session Admin Card */}
+      {currentAdmin && (
+        <div className="bg-[#0D121B] border border-[#DFBA73]/30 rounded-2xl p-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#DFBA73] to-[#99732B] text-black font-bold text-xs flex items-center justify-center shrink-0">
+              {getInitials(currentAdmin.name, currentAdmin.email)}
+            </div>
+            <div>
+              <p className="text-xs sm:text-sm font-semibold text-white">
+                {currentAdmin.name} (Current Session)
+              </p>
+              <p className="text-[11px] text-gray-400">{currentAdmin.email}</p>
+            </div>
+          </div>
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#0D2818] text-[#34D399] border border-[#059669]/30 capitalize">
+            {currentAdmin.role}
+          </span>
         </div>
       )}
 
@@ -154,7 +246,7 @@ export default function AdminUsersPage() {
                   <td className="py-4 px-6">
                     <div className="flex items-center gap-3">
                       <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#DFBA73] to-[#99732B] text-black font-bold text-xs flex items-center justify-center shrink-0">
-                        {u.initials}
+                        {getInitials(u.name, u.email)}
                       </div>
                       <div>
                         <p className="font-semibold text-white">{u.name}</p>
@@ -168,31 +260,37 @@ export default function AdminUsersPage() {
                       {u.role}
                     </span>
                   </td>
-                  <td className="py-4 px-6 text-gray-400">{u.phone}</td>
+                  <td className="py-4 px-6 text-gray-400">{u.phone || "—"}</td>
                   <td className="py-4 px-6">
                     <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#0D2818] text-[#34D399] border border-[#059669]/30">
                       {u.status}
                     </span>
                   </td>
                   <td className="py-4 px-6 text-right">
-                    {u.id !== "u1" && (
-                      <button
-                        onClick={() => setDeleteTarget(u)}
-                        title="Remove member"
-                        className="text-gray-400 hover:text-red-400 p-1 transition-colors cursor-pointer"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    )}
+                    <button
+                      onClick={() => setDeleteTarget(u)}
+                      title="Remove member"
+                      className="text-gray-400 hover:text-red-400 p-1 transition-colors cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+
+        {users.length === 0 && (
+          <div className="py-12 text-center text-gray-500 text-xs">
+            {loading
+              ? "Loading team directory..."
+              : "No additional team members added yet. Use 'Add Team Member' to register dispatchers or chauffeurs."}
+          </div>
+        )}
       </div>
 
-      {/* Invite Member Modal Dialog */}
+      {/* Add Member Modal Dialog */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150">
           <div className="w-full max-w-md bg-[#0F141E] border border-[#222C3E] rounded-2xl shadow-2xl p-6 relative">
@@ -208,15 +306,14 @@ export default function AdminUsersPage() {
                 <UserPlus className="w-5 h-5 text-[#DFBA73]" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-white">Invite Team Member</h3>
+                <h3 className="text-lg font-bold text-white">Add Team Member</h3>
                 <p className="text-xs text-gray-400">
-                  Send onboarding link and configure permissions
+                  Register a dispatcher, chauffeur, or admin contact
                 </p>
               </div>
             </div>
 
-            <form onSubmit={handleInvite} className="space-y-4 mt-5">
-              {/* Name */}
+            <form onSubmit={handleAddMember} className="space-y-4 mt-5">
               <div>
                 <label className="block text-xs font-semibold text-gray-300 mb-1.5">
                   Full Name
@@ -226,12 +323,11 @@ export default function AdminUsersPage() {
                   required
                   value={formName}
                   onChange={(e) => setFormName(e.target.value)}
-                  placeholder="e.g. Johann Berger"
+                  placeholder="Full Name"
                   className="w-full bg-[#131926] border border-[#222C3E] focus:border-[#DFBA73] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-gray-500 outline-none"
                 />
               </div>
 
-              {/* Email */}
               <div>
                 <label className="block text-xs font-semibold text-gray-300 mb-1.5">
                   Work Email Address
@@ -243,13 +339,12 @@ export default function AdminUsersPage() {
                     required
                     value={formEmail}
                     onChange={(e) => setFormEmail(e.target.value)}
-                    placeholder="johann@firstclassdrive.at"
+                    placeholder="name@taxizell.at"
                     className="w-full bg-[#131926] border border-[#222C3E] focus:border-[#DFBA73] rounded-xl pl-10 pr-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-gray-500 outline-none"
                   />
                 </div>
               </div>
 
-              {/* Phone */}
               <div>
                 <label className="block text-xs font-semibold text-gray-300 mb-1.5">
                   Phone Number
@@ -258,16 +353,14 @@ export default function AdminUsersPage() {
                   <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                   <input
                     type="tel"
-                    required
                     value={formPhone}
                     onChange={(e) => setFormPhone(e.target.value)}
-                    placeholder="+43 664 123 4567"
+                    placeholder="+43 660 ..."
                     className="w-full bg-[#131926] border border-[#222C3E] focus:border-[#DFBA73] rounded-xl pl-10 pr-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-gray-500 outline-none"
                   />
                 </div>
               </div>
 
-              {/* Role */}
               <div>
                 <label className="block text-xs font-semibold text-gray-300 mb-1.5">
                   Role & Permissions
@@ -285,7 +378,6 @@ export default function AdminUsersPage() {
                 </select>
               </div>
 
-              {/* Buttons */}
               <div className="pt-3 flex items-center justify-end gap-3 border-t border-[#1C2433]">
                 <button
                   type="button"
@@ -296,9 +388,10 @@ export default function AdminUsersPage() {
                 </button>
                 <button
                   type="submit"
-                  className="cursor-pointer px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#DFBA73] via-[#D5AC5E] to-[#B88E3E] text-[#0A0D14] font-bold text-xs shadow-md hover:brightness-105 active:scale-[0.99] transition-all"
+                  disabled={saving}
+                  className="cursor-pointer px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#DFBA73] via-[#D5AC5E] to-[#B88E3E] text-[#0A0D14] font-bold text-xs shadow-md hover:brightness-105 active:scale-[0.99] transition-all disabled:opacity-60"
                 >
-                  Send Invitation
+                  {saving ? "Saving..." : "Add Member"}
                 </button>
               </div>
             </form>
@@ -323,19 +416,17 @@ export default function AdminUsersPage() {
               </div>
               <div>
                 <h3 className="text-lg font-bold text-white">Remove Team Member</h3>
-                <p className="text-xs text-gray-400">Revoke portal access permissions</p>
+                <p className="text-xs text-gray-400">Confirm permanent removal</p>
               </div>
             </div>
 
             <div className="p-4 rounded-xl bg-[#141B26] border border-[#20293B] my-4 space-y-1">
               <p className="text-sm font-bold text-white">{deleteTarget.name}</p>
               <p className="text-xs text-gray-400">{deleteTarget.email}</p>
-              <p className="text-xs text-[#DFBA73] font-semibold mt-1">Role: {deleteTarget.role}</p>
+              <p className="text-xs text-[#DFBA73] font-semibold mt-1">
+                Role: {deleteTarget.role}
+              </p>
             </div>
-
-            <p className="text-xs text-gray-400 leading-relaxed mb-5">
-              Are you sure you want to remove this member? They will immediately lose access to all dispatch and reservation management tools.
-            </p>
 
             <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#1C2433]">
               <button
@@ -347,11 +438,12 @@ export default function AdminUsersPage() {
               </button>
               <button
                 type="button"
+                disabled={saving}
                 onClick={confirmDeleteMember}
-                className="cursor-pointer px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs shadow-lg shadow-red-950/40 active:scale-[0.99] transition-all flex items-center gap-2"
+                className="cursor-pointer px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs shadow-lg shadow-red-950/40 active:scale-[0.99] transition-all flex items-center gap-2 disabled:opacity-60"
               >
                 <Trash2 className="w-4 h-4" />
-                <span>Confirm Removal</span>
+                <span>{saving ? "Removing..." : "Confirm Removal"}</span>
               </button>
             </div>
           </div>

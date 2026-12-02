@@ -13,12 +13,9 @@ export default function AdminLoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [forgotModalOpen, setForgotModalOpen] = useState(false);
-  const [forgotSent, setForgotSent] = useState(false);
-  const [resetEmail, setResetEmail] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -48,7 +45,6 @@ export default function AdminLoginPage() {
     <div className="min-h-screen w-full flex bg-[#090C12] text-white">
       {/* Left Column: Visual Showcase */}
       <div className="relative hidden lg:flex lg:w-1/2 min-h-screen overflow-hidden items-center justify-center bg-black">
-        {/* Background Van & Mountain Image */}
         <Image
           src="/images/about-hero-van.jpg"
           alt="First Class Drive Executive Fleet"
@@ -58,16 +54,13 @@ export default function AdminLoginPage() {
           className="object-cover object-center filter brightness-90 contrast-105"
         />
 
-        {/* Cinematic Vignette Overlay */}
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/70" />
         <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#090C12]" />
 
-        {/* Mountain Logo at Top Center */}
         <div className="absolute top-12 left-1/2 -translate-x-1/2 z-10">
           <AdminBrandLogo size="lg" />
         </div>
 
-        {/* Bottom subtle quote / brand pill */}
         <div className="absolute bottom-10 left-12 right-12 z-10 flex items-center justify-between text-xs text-gray-400 border-t border-white/10 pt-4">
           <span>VIP Chauffeur & Transfers Zell am See</span>
           <span>Mercedes-Benz Luxury Fleet</span>
@@ -76,12 +69,10 @@ export default function AdminLoginPage() {
 
       {/* Right Column: Login Form */}
       <div className="w-full lg:w-1/2 min-h-screen flex flex-col justify-between p-8 sm:p-12 md:p-16 lg:p-20 xl:p-24 relative">
-        {/* Mobile Header Logo */}
         <div className="lg:hidden flex justify-center pt-4 pb-8">
           <AdminBrandLogo size="md" />
         </div>
 
-        {/* Center Content Form */}
         <div className="w-full max-w-md mx-auto my-auto py-8">
           <div className="mb-8">
             <h1 className="text-3xl font-extrabold tracking-tight text-white mb-2">
@@ -100,7 +91,6 @@ export default function AdminLoginPage() {
           )}
 
           <form onSubmit={handleSubmit} className="space-y-5">
-            {/* Email Field */}
             <div>
               <div className="relative">
                 <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
@@ -115,7 +105,6 @@ export default function AdminLoginPage() {
               </div>
             </div>
 
-            {/* Password Field */}
             <div>
               <div className="relative">
                 <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
@@ -132,41 +121,21 @@ export default function AdminLoginPage() {
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white transition-colors"
                 >
-                  {showPassword ? (
-                    <EyeOff className="w-4 h-4" />
-                  ) : (
-                    <Eye className="w-4 h-4" />
-                  )}
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
             </div>
 
-            {/* Remember Me & Forgot Password Row */}
-            <div className="flex items-center justify-between text-xs pt-1">
-              <label className="flex items-center gap-2 cursor-pointer text-gray-300 hover:text-white select-none">
-                <input
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                  className="w-4 h-4 rounded bg-[#111622] border-[#21293B] text-[#DFBA73] focus:ring-0 focus:ring-offset-0 cursor-pointer accent-[#DFBA73]"
-                />
-                <span>Remember Me</span>
-              </label>
-
+            <div className="flex items-center justify-end text-xs pt-1">
               <button
                 type="button"
-                onClick={() => {
-                  setResetEmail(email);
-                  setForgotSent(false);
-                  setForgotModalOpen(true);
-                }}
+                onClick={() => setForgotModalOpen(true)}
                 className="text-[#DFBA73] hover:text-[#EFCA83] hover:underline font-medium transition-colors cursor-pointer"
               >
-                Forgot Password?
+                Need Help Signing In?
               </button>
             </div>
 
-            {/* Submit Button */}
             <button
               type="submit"
               disabled={loading}
@@ -182,26 +151,20 @@ export default function AdminLoginPage() {
               )}
             </button>
 
-            {/* Sign Up Hint */}
             <div className="text-center text-xs text-gray-400 pt-3">
-              Don&apos;t have an account?{" "}
-              <Link
-                href="mailto:office@firstclassdrive.at?subject=Admin%20Account%20Request"
-                className="text-[#DFBA73] hover:underline font-medium"
-              >
-                Sign Up
+              Return to{" "}
+              <Link href="/" className="text-[#DFBA73] hover:underline font-medium">
+                Customer Website
               </Link>
             </div>
           </form>
         </div>
 
-        {/* Footer */}
         <div className="text-center text-xs text-gray-500 py-4">
-          © 2025 First Class Drive. All rights reserved.
+          © {new Date().getFullYear()} First Class Drive. All rights reserved.
         </div>
       </div>
 
-      {/* Forgot Password Modal */}
       {forgotModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
           <div className="w-full max-w-md bg-[#0F141E] border border-[#222C3E] rounded-2xl shadow-2xl p-6 relative">
@@ -212,64 +175,22 @@ export default function AdminLoginPage() {
               ✕
             </button>
 
-            <h3 className="text-lg font-bold text-white mb-1">Reset Password</h3>
-            <p className="text-xs text-gray-400 mb-5">
-              Enter your admin email to receive secure recovery instructions.
+            <h3 className="text-lg font-bold text-white mb-2">Admin Access Recovery</h3>
+            <p className="text-xs text-gray-300 leading-relaxed mb-4">
+              Admin credentials are managed via your Supabase Auth account or server environment
+              variables (<code className="text-[#DFBA73]">ADMIN_EMAIL</code> /{" "}
+              <code className="text-[#DFBA73]">ADMIN_PASSWORD</code>). Contact your system
+              administrator to update or reset credentials.
             </p>
-
-            {forgotSent ? (
-              <div className="p-4 rounded-xl bg-emerald-950/40 border border-emerald-800/60 text-emerald-200 text-xs space-y-2">
-                <p className="font-semibold">Reset instructions dispatched!</p>
-                <p className="text-emerald-300">
-                  Please check your inbox at <span className="underline">{resetEmail}</span>.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setForgotModalOpen(false)}
-                  className="mt-3 px-4 py-2 rounded-xl bg-[#DFBA73] text-black font-bold text-xs"
-                >
-                  Back to Login
-                </button>
-              </div>
-            ) : (
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  setForgotSent(true);
-                }}
-                className="space-y-4"
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => setForgotModalOpen(false)}
+                className="px-4 py-2 rounded-xl bg-[#DFBA73] text-black font-bold text-xs cursor-pointer"
               >
-                <div>
-                  <label className="block text-xs font-semibold text-gray-300 mb-1.5">
-                    Admin Email Address
-                  </label>
-                  <input
-                    type="email"
-                    required
-                    value={resetEmail}
-                    onChange={(e) => setResetEmail(e.target.value)}
-                    placeholder="admin@firstclassdrive.at"
-                    className="w-full bg-[#131926] border border-[#222C3E] focus:border-[#DFBA73] rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-gray-500 outline-none"
-                  />
-                </div>
-
-                <div className="flex items-center justify-end gap-3 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setForgotModalOpen(false)}
-                    className="px-4 py-2 rounded-xl text-xs text-gray-300 hover:text-white"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#DFBA73] to-[#B88E3E] text-black font-bold text-xs shadow-md hover:brightness-105"
-                  >
-                    Send Reset Link
-                  </button>
-                </div>
-              </form>
-            )}
+                Close
+              </button>
+            </div>
           </div>
         </div>
       )}

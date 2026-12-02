@@ -1,6 +1,6 @@
 "use server";
 
-import { query } from "@/lib/db";
+import { insertContactMessage } from "@/lib/store";
 import { escapeHtml } from "@/lib/sanitize";
 import { sendAutomaticWhatsApp, sendDispatchEmail } from "@/lib/notifications";
 
@@ -37,15 +37,18 @@ export async function submitContactMessage(formData: FormData): Promise<ContactF
     };
   }
 
-  // Persist to PostgreSQL Database
   try {
-    await query(
-      `INSERT INTO public.contact_messages (name, email, message, locale, status)
-       VALUES ($1, $2, $3, $4, $5)`,
-      [name, email, message, locale, "unread"]
-    );
+    const dbRes = await insertContactMessage({
+      name,
+      email,
+      message,
+      locale,
+    });
+    if (!dbRes.ok) {
+      console.error("Contact message persistence failed:", dbRes.error);
+    }
   } catch (dbErr) {
-    console.error("PostgreSQL contact insert error:", dbErr);
+    console.error("Contact message persistence error:", dbErr);
   }
 
   const safeName = escapeHtml(name);
@@ -85,11 +88,10 @@ export async function submitContactMessage(formData: FormData): Promise<ContactF
 
   return {
     success: true,
-    message: locale === "de" 
+    message: locale === "de"
       ? "Vielen Dank! Ihre Nachricht wurde erfolgreich übermittelt. Wir melden uns in Kürze bei Ihnen."
       : locale === "ar"
       ? "شكراً لتواصلك معنا! تم إرسال رسالتك بنجاح وسنقوم بالرد عليك في أقرب وقت."
       : "Thank you! Your message has been sent successfully. We will get back to you shortly.",
   };
 }
-

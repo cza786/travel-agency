@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import { useTranslations, useLocale } from "next-intl";
+import { useTranslations } from "next-intl";
 import {
   Plane,
   MapPin,
@@ -16,12 +16,17 @@ import {
   ChevronDown,
   Phone,
   Mail,
-  CheckCircle,
   HelpCircle,
-  Sparkles,
 } from "lucide-react";
 import { useBookingModal } from "./BookingModal";
 import { useLivePricing } from "@/lib/useLivePricing";
+import { DEFAULT_PRICES } from "@/lib/pricing";
+import { useSiteSettings } from "@/lib/useSiteSettings";
+import { normalizeTelHref } from "@/lib/settings";
+
+const DEFAULT_AIRPORT_MAP = new Map(
+  DEFAULT_PRICES.filter((p) => p.category === "airport_route").map((p) => [p.id, p])
+);
 
 interface AirportInfo {
   id: string;
@@ -35,10 +40,9 @@ interface AirportInfo {
 export function AirportTransfersView() {
   const t = useTranslations("airportPage");
   const tCommon = useTranslations("common");
-  const locale = useLocale();
-  const isRtl = locale === "ar";
   const { openBooking } = useBookingModal();
-  const { prices, getPrice } = useLivePricing();
+  const { getActiveByCategory } = useLivePricing();
+  const { settings } = useSiteSettings();
 
   // Helper to map destination image based on service name or id
   const getRouteImage = (service: string, id: string): string => {
@@ -72,24 +76,18 @@ export function AirportTransfersView() {
   };
 
   const getRouteTitle = (id: string, service: string): string => {
-    if (id === "air-r1" || id === "r1") return t("routes.r1");
-    if (id === "air-r2" || id === "r2") return t("routes.r2");
-    if (id === "air-r3" || id === "r3") return t("routes.r3");
-    if (id === "air-r4" || id === "r4") return t("routes.r4");
+    const def = DEFAULT_AIRPORT_MAP.get(id);
+    if (def && service === def.service) {
+      if (id === "air-r1" || id === "r1") return t("routes.r1");
+      if (id === "air-r2" || id === "r2") return t("routes.r2");
+      if (id === "air-r3" || id === "r3") return t("routes.r3");
+      if (id === "air-r4" || id === "r4") return t("routes.r4");
+    }
     return service;
   };
 
   // Live airport routes managed by admin from /admin/pricing
-  const liveAirportRoutes = prices.filter(
-    (p) => p.category === "airport_route" && p.status === "Active"
-  );
-
-  const fallbackRoutes = [
-    { id: "air-r1", service: "Zell am See ↔ Salzburg", price: "220 €" },
-    { id: "air-r2", service: "Zell am See ↔ München", price: "480 €" },
-    { id: "air-r3", service: "Zell am See ↔ Innsbruck", price: "450 €" },
-    { id: "air-r4", service: "Zell am See ↔ Wien", price: "800 €" },
-  ];
+  const liveAirportRoutes = getActiveByCategory("airport_route");
 
   // State for the interactive Quick Bar
   const [selectedAirport, setSelectedAirport] = useState("Flughafen Salzburg (SZG)");
@@ -428,7 +426,7 @@ export function AirportTransfersView() {
 
         {/* Route Cards in Full-Width Responsive Grid with Proper Spacing */}
         <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 lg:gap-6">
-          {(liveAirportRoutes.length > 0 ? liveAirportRoutes : fallbackRoutes).map((route) => {
+          {liveAirportRoutes.map((route) => {
             const routeImage = getRouteImage(route.service, route.id);
             const routeTitle = getRouteTitle(route.id, route.service);
             const { pickup, dropoff } = getRoutePickupDropoff(route.service);
@@ -489,7 +487,7 @@ export function AirportTransfersView() {
           <div className="flex flex-wrap items-center justify-center lg:justify-start gap-6 sm:gap-8">
             {/* Phone */}
             <a
-              href="tel:+436602276300"
+              href={normalizeTelHref(settings.phoneNumber)}
               className="flex items-center gap-3 text-left rtl:text-right group"
             >
               <div className="w-9 h-9 rounded-full bg-obsidian-soft border border-hairline flex items-center justify-center group-hover:border-[#DFBA73] transition-colors">
@@ -497,7 +495,7 @@ export function AirportTransfersView() {
               </div>
               <div>
                 <span className="block text-xs sm:text-sm font-bold text-white group-hover:text-[#DFBA73] transition-colors">
-                  {t("contactBar.phone")}
+                  {settings.phoneNumber}
                 </span>
                 <span className="block text-[11px] text-silver-muted">
                   {t("contactBar.phoneLabel")}
@@ -507,7 +505,7 @@ export function AirportTransfersView() {
 
             {/* Email */}
             <a
-              href="mailto:info@zelttaxi.at"
+              href={`mailto:${settings.supportEmail}`}
               className="flex items-center gap-3 text-left rtl:text-right group"
             >
               <div className="w-9 h-9 rounded-full bg-obsidian-soft border border-hairline flex items-center justify-center group-hover:border-[#DFBA73] transition-colors">
@@ -515,7 +513,7 @@ export function AirportTransfersView() {
               </div>
               <div>
                 <span className="block text-xs sm:text-sm font-bold text-white group-hover:text-[#DFBA73] transition-colors">
-                  {t("contactBar.email")}
+                  {settings.supportEmail}
                 </span>
                 <span className="block text-[11px] text-silver-muted">
                   {t("contactBar.emailLabel")}
@@ -530,7 +528,7 @@ export function AirportTransfersView() {
               </div>
               <div>
                 <span className="block text-xs sm:text-sm font-bold text-white">
-                  {t("contactBar.location")}
+                  {settings.location}
                 </span>
                 <span className="block text-[11px] text-silver-muted">
                   {t("contactBar.locationLabel")}

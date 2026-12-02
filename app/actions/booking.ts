@@ -1,7 +1,7 @@
 "use server";
 
 import { bookingFormSchema, BookingResponse } from "@/lib/bookingSchema";
-import { query } from "@/lib/db";
+import { getSiteSettings, insertBooking } from "@/lib/store";
 import { escapeHtml } from "@/lib/sanitize";
 import {
   buildWhatsAppUrl,
@@ -23,7 +23,6 @@ export async function submitBookingInquiry(formData: unknown): Promise<BookingRe
   const data = result.data;
   const referenceId = `FCD-${Math.floor(100000 + Math.random() * 900000)}`;
 
-  // Construct WhatsApp dispatch message
   const waMessage = [
     `*First Class Drive – Buchungsanfrage #${referenceId}*`,
     `----------------------------------------`,
@@ -41,38 +40,42 @@ export async function submitBookingInquiry(formData: unknown): Promise<BookingRe
     .filter(Boolean)
     .join("\n");
 
-  const whatsappUrl = buildWhatsAppUrl(waMessage);
-
-  // Persist to PostgreSQL Database
+  let whatsappPhone: string | undefined;
+  let companyName = "First Class Drive";
   try {
-    await query(
-      `INSERT INTO public.bookings (
-        reference_id, full_name, email, phone, pickup, dropoff,
-        date, time, flight_number, passengers, luggage, vehicle, notes, locale, status
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)`,
-      [
-        referenceId,
-        data.fullName,
-        data.email,
-        data.phone,
-        data.pickup,
-        data.dropoff,
-        data.date,
-        data.time,
-        data.flightNumber || null,
-        data.passengers,
-        data.luggage,
-        data.vehicle,
-        data.notes || null,
-        data.locale,
-        "pending",
-      ]
-    );
-  } catch (dbErr) {
-    console.error("PostgreSQL booking insert error:", dbErr);
+    const { settings } = await getSiteSettings();
+    whatsappPhone = settings.whatsappNumber || settings.phoneNumber;
+    companyName = settings.companyName || companyName;
+  } catch {
+    // fallback to defaults
   }
 
-  // Email & WhatsApp Dispatch
+  const whatsappUrl = buildWhatsAppUrl(waMessage, whatsappPhone);
+
+  try {
+    const dbRes = await insertBooking({
+      referenceId,
+      fullName: data.fullName,
+      email: data.email,
+      phone: data.phone,
+      pickup: data.pickup,
+      dropoff: data.dropoff,
+      date: data.date,
+      time: data.time,
+      flightNumber: data.flightNumber,
+      passengers: data.passengers,
+      luggage: data.luggage,
+      vehicle: data.vehicle,
+      notes: data.notes,
+      locale: data.locale,
+    });
+    if (!dbRes.ok) {
+      console.error("Booking persistence failed:", dbRes.error);
+    }
+  } catch (dbErr) {
+    console.error("Booking persistence error:", dbErr);
+  }
+
   const safePickup = escapeHtml(data.pickup);
   const safeDropoff = escapeHtml(data.dropoff);
   const safeFullName = escapeHtml(data.fullName);
@@ -83,11 +86,12 @@ export async function submitBookingInquiry(formData: unknown): Promise<BookingRe
   const safeTime = escapeHtml(data.time);
   const safeFlight = data.flightNumber ? escapeHtml(data.flightNumber) : null;
   const safeNotes = data.notes ? escapeHtml(data.notes) : null;
+  const safeCompany = escapeHtml(companyName);
 
   const htmlContent = `
         <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; background-color: #080A0C; color: #E4E7EC; border: 1px solid #2E343E; border-radius: 12px; overflow: hidden; padding: 24px;">
           <div style="text-align: center; padding-bottom: 20px; border-bottom: 1px solid #2E343E;">
-            <h1 style="color: #FFFFFF; font-size: 20px; letter-spacing: 2px; margin: 0 0 6px 0;">FIRST CLASS DRIVE</h1>
+            <h1 style="color: #FFFFFF; font-size: 20px; letter-spacing: 2px; margin: 0 0 6px 0;">${safeCompany.toUpperCase()}</h1>
             <p style="color: #9CA3AF; font-size: 13px; margin: 0;">Zell am See, Österreich • Buchungsanfrage #${referenceId}</p>
           </div>
           
@@ -142,7 +146,7 @@ export async function submitBookingInquiry(formData: unknown): Promise<BookingRe
           </div>
 
           <div style="text-align: center; padding-top: 20px; border-top: 1px solid #2E343E; font-size: 12px; color: #9CA3AF;">
-            First Class Drive Zell am See • 24/7 VIP Chauffeur & Transfers
+            ${safeCompany} Zell am See • 24/7 VIP Chauffeur & Transfers
           </div>
         </div>
       `;
@@ -153,7 +157,7 @@ export async function submitBookingInquiry(formData: unknown): Promise<BookingRe
       html: htmlContent,
       replyTo: data.email,
       customerCopyTo: data.email,
-      customerCopySubject: `Ihre Buchungsanfrage #${referenceId} – First Class Drive Zell am See`,
+      customerCopySubject: `Ihre Buchungsanfrage #${referenceId} – ${companyName} Zell am See`,
     }),
     sendAutomaticWhatsApp(waMessage),
   ]);

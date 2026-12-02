@@ -1,24 +1,18 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { Suspense, useState, useEffect, useCallback } from "react";
+import { useSearchParams } from "next/navigation";
 import {
-  Calendar,
   Search,
-  Filter,
-  CheckCircle2,
-  Clock,
-  XCircle,
   ExternalLink,
-  Phone,
   Mail,
-  MapPin,
   Car,
-  Plane,
-  Luggage,
-  Users,
   RefreshCw,
   MessageSquare,
   Key,
+  Trash2,
+  AlertCircle,
+  X,
 } from "lucide-react";
 
 interface BookingRecord {
@@ -64,66 +58,32 @@ interface ContactRecord {
   created_at: string;
 }
 
-export default function AdminBookingsPage() {
+function AdminBookingsContent({ initialQuery }: { initialQuery: string }) {
   const [activeTab, setActiveTab] = useState<"transfers" | "rentals" | "messages">("transfers");
-
   const [bookings, setBookings] = useState<BookingRecord[]>([]);
   const [rentals, setRentals] = useState<RentalRecord[]>([]);
   const [messages, setMessages] = useState<ContactRecord[]>([]);
 
   const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [statusFilter, setStatusFilter] = useState<string>("all");
 
   const [selectedBooking, setSelectedBooking] = useState<BookingRecord | null>(null);
   const [selectedRental, setSelectedRental] = useState<RentalRecord | null>(null);
   const [selectedMessage, setSelectedMessage] = useState<ContactRecord | null>(null);
-
-  // Initial fallback/sample data
-  const sampleBookings: BookingRecord[] = [
-    {
-      id: "b1",
-      reference_id: "FCD-829104",
-      full_name: "Alexander von Berg",
-      email: "alexander@vberg-holding.at",
-      phone: "+43 664 123 4567",
-      pickup: "Flughafen Salzburg (SZG)",
-      dropoff: "Grand Hotel Zell am See",
-      date: "2025-04-26",
-      time: "10:30",
-      flight_number: "OS 921",
-      passengers: 3,
-      luggage: 4,
-      vehicle: "Mercedes-Benz V-Klasse / Vito",
-      notes: "Flight arrival with ski equipment bags.",
-      status: "confirmed",
-      created_at: new Date(Date.now() - 3600000).toISOString(),
-    },
-    {
-      id: "b2",
-      reference_id: "FCD-394821",
-      full_name: "Sophie Laurent",
-      email: "sophie.laurent@luxurytravel.fr",
-      phone: "+33 6 12 34 56 78",
-      pickup: "Kaprun Tauern Spa",
-      dropoff: "Großglockner High Alpine Road",
-      date: "2025-04-25",
-      time: "14:15",
-      passengers: 2,
-      luggage: 2,
-      vehicle: "Mercedes-Benz V-Klasse / Vito",
-      notes: "Panoramic alpine excursion tour.",
-      status: "pending",
-      created_at: new Date(Date.now() - 7200000).toISOString(),
-    },
-  ];
+  const [deleteTarget, setDeleteTarget] = useState<{
+    type: "booking" | "rental" | "message";
+    id: string;
+    label: string;
+  } | null>(null);
 
   const fetchAllData = useCallback(async () => {
-    setLoading(true);
     try {
       const res = await fetch("/api/admin/bookings", { cache: "no-store" });
       if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
+        const errJson = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(errJson.error || `HTTP ${res.status}`);
       }
       const data = (await res.json()) as {
         bookings?: BookingRecord[];
@@ -134,31 +94,36 @@ export default function AdminBookingsPage() {
       setBookings(data.bookings ?? []);
       setRentals(data.rentals ?? []);
       setMessages(data.messages ?? []);
+      setError(null);
     } catch (err) {
-      console.warn("Failed fetching admin data:", err);
-      setBookings(sampleBookings);
+      setError(err instanceof Error ? err.message : "Failed to fetch customer submissions.");
     } finally {
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    fetchAllData();
+    const t = setTimeout(() => {
+      void fetchAllData();
+    }, 0);
 
     const interval = setInterval(() => {
       if (document.visibilityState === "visible") {
-        fetchAllData();
+        void fetchAllData();
       }
     }, 15000);
 
-    return () => clearInterval(interval);
+    return () => {
+      clearTimeout(t);
+      clearInterval(interval);
+    };
   }, [fetchAllData]);
 
-  // Update Status Handlers
   const handleUpdateBookingStatus = async (
     bookingId: string,
     newStatus: BookingRecord["status"]
   ) => {
+    const previous = bookings;
     setBookings((prev) =>
       prev.map((b) => (b.id === bookingId ? { ...b, status: newStatus } : b))
     );
@@ -167,13 +132,18 @@ export default function AdminBookingsPage() {
     }
 
     try {
-      await fetch("/api/admin/bookings", {
+      const res = await fetch("/api/admin/bookings", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ type: "booking", id: bookingId, status: newStatus }),
       });
+      if (!res.ok) {
+        const errJson = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(errJson.error || `HTTP ${res.status}`);
+      }
     } catch (err) {
-      console.warn("Status update fallback:", err);
+      setBookings(previous);
+      setError(err instanceof Error ? err.message : "Failed to update booking status.");
     }
   };
 
@@ -181,6 +151,7 @@ export default function AdminBookingsPage() {
     rentalId: string,
     newStatus: RentalRecord["status"]
   ) => {
+    const previous = rentals;
     setRentals((prev) =>
       prev.map((r) => (r.id === rentalId ? { ...r, status: newStatus } : r))
     );
@@ -189,13 +160,18 @@ export default function AdminBookingsPage() {
     }
 
     try {
-      await fetch("/api/admin/bookings", {
+      const res = await fetch("/api/admin/bookings", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ type: "rental", id: rentalId, status: newStatus }),
       });
+      if (!res.ok) {
+        const errJson = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(errJson.error || `HTTP ${res.status}`);
+      }
     } catch (err) {
-      console.warn("Status update fallback:", err);
+      setRentals(previous);
+      setError(err instanceof Error ? err.message : "Failed to update rental status.");
     }
   };
 
@@ -203,6 +179,7 @@ export default function AdminBookingsPage() {
     messageId: string,
     newStatus: ContactRecord["status"]
   ) => {
+    const previous = messages;
     setMessages((prev) =>
       prev.map((m) => (m.id === messageId ? { ...m, status: newStatus } : m))
     );
@@ -211,28 +188,56 @@ export default function AdminBookingsPage() {
     }
 
     try {
-      await fetch("/api/admin/bookings", {
+      const res = await fetch("/api/admin/bookings", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ type: "message", id: messageId, status: newStatus }),
       });
+      if (!res.ok) {
+        const errJson = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(errJson.error || `HTTP ${res.status}`);
+      }
     } catch (err) {
-      console.warn("Status update fallback:", err);
+      setMessages(previous);
+      setError(err instanceof Error ? err.message : "Failed to update message status.");
     }
   };
 
-  // Filtered lists
-  const query = searchQuery.toLowerCase();
+  const confirmDeleteRecord = async () => {
+    if (!deleteTarget) return;
+    const { type, id } = deleteTarget;
+
+    try {
+      const res = await fetch(
+        `/api/admin/bookings?type=${encodeURIComponent(type)}&id=${encodeURIComponent(id)}`,
+        { method: "DELETE" }
+      );
+      if (!res.ok) {
+        const errJson = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(errJson.error || `HTTP ${res.status}`);
+      }
+      if (type === "booking") setBookings((prev) => prev.filter((b) => b.id !== id));
+      if (type === "rental") setRentals((prev) => prev.filter((r) => r.id !== id));
+      if (type === "message") setMessages((prev) => prev.filter((m) => m.id !== id));
+      setDeleteTarget(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to delete record.");
+      setDeleteTarget(null);
+    }
+  };
+
+  const q = searchQuery.toLowerCase();
 
   const filteredBookings = bookings.filter((b) => {
     const matchesStatus =
       statusFilter === "all" || b.status.toLowerCase() === statusFilter.toLowerCase();
     const matchesSearch =
-      b.full_name?.toLowerCase().includes(query) ||
-      b.email?.toLowerCase().includes(query) ||
-      b.reference_id?.toLowerCase().includes(query) ||
-      b.pickup?.toLowerCase().includes(query) ||
-      b.dropoff?.toLowerCase().includes(query);
+      !q ||
+      b.full_name?.toLowerCase().includes(q) ||
+      b.email?.toLowerCase().includes(q) ||
+      b.reference_id?.toLowerCase().includes(q) ||
+      b.pickup?.toLowerCase().includes(q) ||
+      b.dropoff?.toLowerCase().includes(q);
     return matchesStatus && matchesSearch;
   });
 
@@ -240,10 +245,11 @@ export default function AdminBookingsPage() {
     const matchesStatus =
       statusFilter === "all" || r.status.toLowerCase() === statusFilter.toLowerCase();
     const matchesSearch =
-      r.name?.toLowerCase().includes(query) ||
-      r.email?.toLowerCase().includes(query) ||
-      r.reference_id?.toLowerCase().includes(query) ||
-      r.pickup?.toLowerCase().includes(query);
+      !q ||
+      r.name?.toLowerCase().includes(q) ||
+      r.email?.toLowerCase().includes(q) ||
+      r.reference_id?.toLowerCase().includes(q) ||
+      r.pickup?.toLowerCase().includes(q);
     return matchesStatus && matchesSearch;
   });
 
@@ -251,9 +257,10 @@ export default function AdminBookingsPage() {
     const matchesStatus =
       statusFilter === "all" || m.status.toLowerCase() === statusFilter.toLowerCase();
     const matchesSearch =
-      m.name?.toLowerCase().includes(query) ||
-      m.email?.toLowerCase().includes(query) ||
-      m.message?.toLowerCase().includes(query);
+      !q ||
+      m.name?.toLowerCase().includes(q) ||
+      m.email?.toLowerCase().includes(q) ||
+      m.message?.toLowerCase().includes(q);
     return matchesStatus && matchesSearch;
   });
 
@@ -271,13 +278,35 @@ export default function AdminBookingsPage() {
         </div>
 
         <button
-          onClick={fetchAllData}
+          onClick={() => {
+            setLoading(true);
+            void fetchAllData();
+          }}
           className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#131926] border border-[#212B3D] text-xs font-semibold text-gray-200 hover:text-white hover:bg-[#1A2233] transition-colors self-start sm:self-auto"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-[#DFBA73]" : ""}`} />
           <span>Sync Now</span>
         </button>
       </div>
+
+      {error && (
+        <div className="p-4 rounded-xl bg-red-950/40 border border-red-800/60 text-red-200 text-xs flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+            <span>{error}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setLoading(true);
+              void fetchAllData();
+            }}
+            className="px-3 py-1.5 rounded-lg bg-red-900/40 hover:bg-red-900/70 text-white font-semibold shrink-0 cursor-pointer"
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
       {/* Main Tab Navigation */}
       <div className="flex items-center gap-2 border-b border-[#1C2433] pb-2 overflow-x-auto select-none">
@@ -350,7 +379,6 @@ export default function AdminBookingsPage() {
 
       {/* Filter and Search Bar */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-[#0D121B] border border-[#1C2433] rounded-2xl p-4">
-        {/* Search */}
         <div className="relative flex-1">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
           <input
@@ -368,7 +396,6 @@ export default function AdminBookingsPage() {
           />
         </div>
 
-        {/* Status Filter Pills */}
         <div className="flex items-center gap-1.5 overflow-x-auto select-none pt-1 sm:pt-0">
           {(activeTab === "messages"
             ? ["all", "unread", "read", "replied"]
@@ -401,22 +428,18 @@ export default function AdminBookingsPage() {
                   <th className="py-4 px-6">Date & Time</th>
                   <th className="py-4 px-6">Vehicle</th>
                   <th className="py-4 px-6">Status</th>
-                  <th className="py-4 px-6 text-right">Details</th>
+                  <th className="py-4 px-6 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#161D29] text-xs sm:text-sm text-gray-200">
                 {filteredBookings.map((b) => (
                   <tr key={b.id} className="hover:bg-[#111723] transition-colors">
-                    {/* Guest */}
                     <td className="py-4 px-6">
                       <p className="font-bold text-white">{b.full_name}</p>
-                      <p className="text-[11px] text-[#DFBA73] font-mono mt-0.5">
-                        {b.reference_id}
-                      </p>
+                      <p className="text-[11px] text-[#DFBA73] font-mono mt-0.5">{b.reference_id}</p>
                       <p className="text-[11px] text-gray-400">{b.phone}</p>
                     </td>
 
-                    {/* Route */}
                     <td className="py-4 px-6">
                       <div className="max-w-xs space-y-0.5">
                         <p className="text-white font-medium truncate flex items-center gap-1.5">
@@ -430,7 +453,6 @@ export default function AdminBookingsPage() {
                       </div>
                     </td>
 
-                    {/* Date & Time */}
                     <td className="py-4 px-6">
                       <p className="font-medium text-white">{b.date}</p>
                       <p className="text-[11px] text-gray-400">{b.time} Uhr</p>
@@ -441,7 +463,6 @@ export default function AdminBookingsPage() {
                       )}
                     </td>
 
-                    {/* Vehicle */}
                     <td className="py-4 px-6">
                       <p className="font-medium text-white">{b.vehicle}</p>
                       <p className="text-[11px] text-gray-400">
@@ -449,7 +470,6 @@ export default function AdminBookingsPage() {
                       </p>
                     </td>
 
-                    {/* Status Dropdown */}
                     <td className="py-4 px-6">
                       <select
                         value={b.status}
@@ -476,14 +496,28 @@ export default function AdminBookingsPage() {
                       </select>
                     </td>
 
-                    {/* Actions */}
                     <td className="py-4 px-6 text-right">
-                      <button
-                        onClick={() => setSelectedBooking(b)}
-                        className="cursor-pointer text-xs font-semibold text-[#DFBA73] hover:underline"
-                      >
-                        View
-                      </button>
+                      <div className="inline-flex items-center gap-3">
+                        <button
+                          onClick={() => setSelectedBooking(b)}
+                          className="cursor-pointer text-xs font-semibold text-[#DFBA73] hover:underline"
+                        >
+                          View
+                        </button>
+                        <button
+                          onClick={() =>
+                            setDeleteTarget({
+                              type: "booking",
+                              id: b.id,
+                              label: `${b.full_name} (${b.reference_id})`,
+                            })
+                          }
+                          title="Delete booking"
+                          className="cursor-pointer text-gray-400 hover:text-red-400 transition-colors p-1"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -493,7 +527,7 @@ export default function AdminBookingsPage() {
 
           {filteredBookings.length === 0 && (
             <div className="py-12 text-center text-gray-500 text-xs">
-              No transfer bookings found matching current filters.
+              {loading ? "Loading transfer bookings..." : "No transfer bookings found."}
             </div>
           )}
         </div>
@@ -511,42 +545,37 @@ export default function AdminBookingsPage() {
                   <th className="py-4 px-6">Rental Period</th>
                   <th className="py-4 px-6">Notes / Vehicle</th>
                   <th className="py-4 px-6">Status</th>
-                  <th className="py-4 px-6 text-right">Details</th>
+                  <th className="py-4 px-6 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#161D29] text-xs sm:text-sm text-gray-200">
                 {filteredRentals.map((r) => (
                   <tr key={r.id} className="hover:bg-[#111723] transition-colors">
-                    {/* Renter */}
                     <td className="py-4 px-6">
                       <p className="font-bold text-white">{r.name}</p>
-                      <p className="text-[11px] text-[#DFBA73] font-mono mt-0.5">
-                        {r.reference_id}
-                      </p>
+                      <p className="text-[11px] text-[#DFBA73] font-mono mt-0.5">{r.reference_id}</p>
                       <p className="text-[11px] text-gray-400">{r.phone}</p>
                     </td>
 
-                    {/* Pickup */}
                     <td className="py-4 px-6">
                       <p className="text-white font-medium">{r.pickup}</p>
                     </td>
 
-                    {/* Period */}
                     <td className="py-4 px-6">
-                      <p className="font-medium text-white">{r.start_date} → {r.end_date}</p>
+                      <p className="font-medium text-white">
+                        {r.start_date} → {r.end_date}
+                      </p>
                       <p className="text-[11px] text-gray-400">
                         {new Date(r.created_at).toLocaleDateString()}
                       </p>
                     </td>
 
-                    {/* Notes */}
                     <td className="py-4 px-6 max-w-xs">
                       <p className="text-gray-300 text-xs truncate">
                         {r.notes || "Standard fleet"}
                       </p>
                     </td>
 
-                    {/* Status Dropdown */}
                     <td className="py-4 px-6">
                       <select
                         value={r.status}
@@ -573,14 +602,28 @@ export default function AdminBookingsPage() {
                       </select>
                     </td>
 
-                    {/* Actions */}
                     <td className="py-4 px-6 text-right">
-                      <button
-                        onClick={() => setSelectedRental(r)}
-                        className="cursor-pointer text-xs font-semibold text-[#DFBA73] hover:underline"
-                      >
-                        View
-                      </button>
+                      <div className="inline-flex items-center gap-3">
+                        <button
+                          onClick={() => setSelectedRental(r)}
+                          className="cursor-pointer text-xs font-semibold text-[#DFBA73] hover:underline"
+                        >
+                          View
+                        </button>
+                        <button
+                          onClick={() =>
+                            setDeleteTarget({
+                              type: "rental",
+                              id: r.id,
+                              label: `${r.name} (${r.reference_id})`,
+                            })
+                          }
+                          title="Delete rental"
+                          className="cursor-pointer text-gray-400 hover:text-red-400 transition-colors p-1"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -590,7 +633,7 @@ export default function AdminBookingsPage() {
 
           {filteredRentals.length === 0 && (
             <div className="py-12 text-center text-gray-500 text-xs">
-              No car rental inquiries received yet.
+              {loading ? "Loading car rentals..." : "No car rental inquiries found."}
             </div>
           )}
         </div>
@@ -607,13 +650,12 @@ export default function AdminBookingsPage() {
                   <th className="py-4 px-6">Message</th>
                   <th className="py-4 px-6">Date</th>
                   <th className="py-4 px-6">Status</th>
-                  <th className="py-4 px-6 text-right">Details</th>
+                  <th className="py-4 px-6 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#161D29] text-xs sm:text-sm text-gray-200">
                 {filteredMessages.map((m) => (
                   <tr key={m.id} className="hover:bg-[#111723] transition-colors">
-                    {/* Sender */}
                     <td className="py-4 px-6">
                       <p className="font-bold text-white">{m.name}</p>
                       <p className="text-[11px] text-gray-400">{m.email}</p>
@@ -622,24 +664,22 @@ export default function AdminBookingsPage() {
                       </span>
                     </td>
 
-                    {/* Message Preview */}
                     <td className="py-4 px-6 max-w-md">
-                      <p className="text-gray-300 text-xs truncate font-medium">
-                        {m.message}
-                      </p>
+                      <p className="text-gray-300 text-xs truncate font-medium">{m.message}</p>
                     </td>
 
-                    {/* Date */}
                     <td className="py-4 px-6">
                       <p className="text-xs text-gray-300">
                         {new Date(m.created_at).toLocaleDateString()}
                       </p>
                       <p className="text-[11px] text-gray-500">
-                        {new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        {new Date(m.created_at).toLocaleTimeString([], {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
                       </p>
                     </td>
 
-                    {/* Status Dropdown */}
                     <td className="py-4 px-6">
                       <select
                         value={m.status}
@@ -663,14 +703,28 @@ export default function AdminBookingsPage() {
                       </select>
                     </td>
 
-                    {/* Actions */}
                     <td className="py-4 px-6 text-right">
-                      <button
-                        onClick={() => setSelectedMessage(m)}
-                        className="cursor-pointer text-xs font-semibold text-[#DFBA73] hover:underline"
-                      >
-                        View
-                      </button>
+                      <div className="inline-flex items-center gap-3">
+                        <button
+                          onClick={() => setSelectedMessage(m)}
+                          className="cursor-pointer text-xs font-semibold text-[#DFBA73] hover:underline"
+                        >
+                          View
+                        </button>
+                        <button
+                          onClick={() =>
+                            setDeleteTarget({
+                              type: "message",
+                              id: m.id,
+                              label: `${m.name} (${m.email})`,
+                            })
+                          }
+                          title="Delete message"
+                          className="cursor-pointer text-gray-400 hover:text-red-400 transition-colors p-1"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -680,7 +734,7 @@ export default function AdminBookingsPage() {
 
           {filteredMessages.length === 0 && (
             <div className="py-12 text-center text-gray-500 text-xs">
-              No contact messages found.
+              {loading ? "Loading contact messages..." : "No contact messages found."}
             </div>
           )}
         </div>
@@ -912,6 +966,63 @@ export default function AdminBookingsPage() {
           </div>
         </div>
       )}
+
+      {/* Delete Confirmation Modal */}
+      {deleteTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+          <div className="w-full max-w-md bg-[#0F141E] border border-[#222C3E] rounded-2xl shadow-2xl p-6 relative">
+            <button
+              onClick={() => setDeleteTarget(null)}
+              className="absolute top-5 right-5 text-gray-400 hover:text-white p-1 cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <h3 className="text-lg font-bold text-white mb-1">Delete Submission</h3>
+            <p className="text-xs text-gray-400 mb-4">
+              Are you sure you want to permanently remove{" "}
+              <span className="text-white font-semibold">{deleteTarget.label}</span>?
+            </p>
+
+            <div className="flex justify-end gap-3 pt-3 border-t border-[#1C2433]">
+              <button
+                type="button"
+                onClick={() => setDeleteTarget(null)}
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-gray-300 hover:text-white hover:bg-[#182133] cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={confirmDeleteRecord}
+                className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs cursor-pointer"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
+  );
+}
+
+function AdminBookingsWithParams() {
+  const searchParams = useSearchParams();
+  const initialQuery = searchParams.get("q") || "";
+  return <AdminBookingsContent key={initialQuery} initialQuery={initialQuery} />;
+}
+
+export default function AdminBookingsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="py-12 text-center text-xs text-gray-400">
+          Loading reservations...
+        </div>
+      }
+    >
+      <AdminBookingsWithParams />
+    </Suspense>
   );
 }

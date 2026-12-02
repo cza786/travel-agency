@@ -8,7 +8,6 @@ import {
   User,
   Mail,
   Phone,
-  MapPin,
   ArrowLeftRight,
   Plane,
   MessageSquare,
@@ -25,6 +24,8 @@ import { submitBookingInquiry } from "@/app/actions/booking";
 import { BookingFormData } from "@/lib/bookingSchema";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 import { AddressAutocomplete } from "./AddressAutocomplete";
+import { useSiteSettings } from "@/lib/useSiteSettings";
+import { normalizeWhatsAppDigits } from "@/lib/settings";
 
 interface BookingFormProps {
   initialPickup?: string;
@@ -36,6 +37,7 @@ export function BookingForm({ initialPickup = "", initialDropoff = "", onSuccess
   const t = useTranslations("booking");
   const tCommon = useTranslations("common");
   const locale = useLocale();
+  const { settings } = useSiteSettings();
 
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -657,7 +659,7 @@ export function BookingForm({ initialPickup = "", initialDropoff = "", onSuccess
             {/* WhatsApp Alternative */}
             <div className="pt-2 text-center">
               <a
-                href={`https://wa.me/436602276300?text=${encodeURIComponent(
+                href={`https://wa.me/${normalizeWhatsAppDigits(settings.whatsappNumber || settings.phoneNumber)}?text=${encodeURIComponent(
                   t("whatsAppPrefill", {
                     pickup: formData.pickup || "...",
                     dropoff: formData.dropoff || "...",

@@ -305,21 +305,43 @@ export const DEFAULT_PRICES: PricingEntry[] = [
 
 const LOCAL_STORAGE_KEY = "fcd_live_pricing_store";
 const SYNC_EVENT_NAME = "fcd_pricing_updated";
+const PRICING_CHANNEL_NAME = "fcd_pricing_channel";
+
+function broadcastPricingUpdate(prices: PricingEntry[]): void {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(prices));
+  } catch {
+    // ignore storage errors
+  }
+  window.dispatchEvent(new CustomEvent(SYNC_EVENT_NAME, { detail: prices }));
+  if (typeof BroadcastChannel !== "undefined") {
+    try {
+      const ch = new BroadcastChannel(PRICING_CHANNEL_NAME);
+      ch.postMessage(prices);
+      ch.close();
+    } catch {
+      // ignore
+    }
+  }
+}
 
 /**
- * Get all prices with fallback cascade:
- * 1. PostgreSQL via /api/prices
- * 2. Local storage cache
- * 3. Default preset catalog
+ * Get all prices from the server API (/api/prices -> PostgreSQL or Supabase),
+ * falling back to localStorage cache or DEFAULT_PRICES only if the server DB is unreachable.
  */
 export async function getLivePrices(): Promise<PricingEntry[]> {
   if (typeof window !== "undefined") {
     try {
       const res = await fetch("/api/prices", { cache: "no-store" });
       if (res.ok) {
-        const json = (await res.json()) as { prices?: PricingEntry[] | null };
-        if (json.prices && json.prices.length > 0) {
-          localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(json.prices));
+        const json = (await res.json()) as { prices?: PricingEntry[] | null; fallback?: boolean };
+        if (Array.isArray(json.prices) && !json.fallback) {
+          try {
+            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(json.prices));
+          } catch {
+            // ignore
+          }
           return json.prices;
         }
       }
@@ -351,60 +373,56 @@ export async function getLivePrices(): Promise<PricingEntry[]> {
 }
 
 /**
- * Update an existing price entry or add a new one.
- * Broadcasts an update event so all open pages instantly re-render with the new price!
+ * Update an existing price entry or add a new one in the database,
+ * then broadcast the updated list to all open tabs and listeners.
  */
-export async function updateLivePrice(updatedEntry: PricingEntry): Promise<void> {
-  let currentPrices = await getLivePrices();
-  const exists = currentPrices.some((p) => p.id === updatedEntry.id);
+export async function updateLivePrice(
+  updatedEntry: PricingEntry
+): Promise<{ success: boolean; prices?: PricingEntry[]; error?: string }> {
+  const res = await fetch("/api/prices", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(updatedEntry),
+  });
 
-  if (exists) {
-    currentPrices = currentPrices.map((p) => (p.id === updatedEntry.id ? updatedEntry : p));
-  } else {
-    currentPrices.push(updatedEntry);
+  if (!res.ok) {
+    const errJson = (await res.json().catch(() => ({}))) as { error?: string };
+    return {
+      success: false,
+      error: errJson.error || `Failed to save price (HTTP ${res.status})`,
+    };
   }
 
-  // Save to LocalStorage immediately
-  if (typeof window !== "undefined") {
-    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(currentPrices));
-    window.dispatchEvent(new CustomEvent(SYNC_EVENT_NAME, { detail: currentPrices }));
-  }
+  const freshPrices = await getLivePrices();
+  const exists = freshPrices.some((p) => p.id === updatedEntry.id);
+  const nextPrices = exists
+    ? freshPrices.map((p) => (p.id === updatedEntry.id ? updatedEntry : p))
+    : [...freshPrices, updatedEntry];
 
-  // Persist to PostgreSQL via API
-  try {
-    const res = await fetch("/api/prices", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(updatedEntry),
-    });
-    if (!res.ok) {
-      console.warn("PostgreSQL prices sync warning:", res.status);
-    }
-  } catch (err) {
-    console.warn("PostgreSQL prices sync fallback:", err);
-  }
+  broadcastPricingUpdate(nextPrices);
+  return { success: true, prices: nextPrices };
 }
 
 /**
- * Delete a price entry
+ * Delete a price entry from the database and broadcast the change.
  */
-export async function deleteLivePrice(id: string): Promise<void> {
-  let currentPrices = await getLivePrices();
-  currentPrices = currentPrices.filter((p) => p.id !== id);
+export async function deleteLivePrice(
+  id: string
+): Promise<{ success: boolean; prices?: PricingEntry[]; error?: string }> {
+  const res = await fetch(`/api/prices?id=${encodeURIComponent(id)}`, {
+    method: "DELETE",
+  });
 
-  if (typeof window !== "undefined") {
-    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(currentPrices));
-    window.dispatchEvent(new CustomEvent(SYNC_EVENT_NAME, { detail: currentPrices }));
+  if (!res.ok) {
+    const errJson = (await res.json().catch(() => ({}))) as { error?: string };
+    return {
+      success: false,
+      error: errJson.error || `Failed to delete price (HTTP ${res.status})`,
+    };
   }
 
-  try {
-    const res = await fetch(`/api/prices?id=${encodeURIComponent(id)}`, {
-      method: "DELETE",
-    });
-    if (!res.ok) {
-      console.warn("PostgreSQL delete price warning:", res.status);
-    }
-  } catch (err) {
-    console.warn("PostgreSQL delete price error:", err);
-  }
+  const freshPrices = await getLivePrices();
+  const nextPrices = freshPrices.filter((p) => p.id !== id);
+  broadcastPricingUpdate(nextPrices);
+  return { success: true, prices: nextPrices };
 }

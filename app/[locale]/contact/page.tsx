@@ -1,8 +1,8 @@
 import React from "react";
 import Image from "next/image";
 import { setRequestLocale, getTranslations } from "next-intl/server";
-import { Phone, Mail, MapPin, Clock } from "lucide-react";
 import { BookingForm } from "@/components/BookingForm";
+import { ContactInfoPanel } from "@/components/ContactInfoPanel";
 import { GoogleMapSection } from "@/components/GoogleMapSection";
 
 export default async function ContactPage({
@@ -53,66 +53,7 @@ export default async function ContactPage({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           {/* Left Column: Kontaktinformationen, Öffnungszeiten, Social Icons */}
           <div className="lg:col-span-5 space-y-8 sm:space-y-10 text-left rtl:text-right">
-            {/* Kontaktinformationen */}
-            <div>
-              <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight mb-6">
-                {t("infoTitle")}
-              </h2>
-
-              <div className="space-y-5">
-                {/* Telephone */}
-                <a
-                  href="tel:+436602276300"
-                  className="flex items-center gap-4 text-platinum-light hover:text-white transition-colors group"
-                >
-                  <div className="w-9 h-9 rounded-full bg-graphite/60 border border-white/10 flex items-center justify-center shrink-0 group-hover:border-[#DFBA73]/60 transition-colors">
-                    <Phone className="w-4 h-4 text-[#DFBA73] shrink-0" strokeWidth={1.8} />
-                  </div>
-                  <span className="text-sm sm:text-base font-medium tracking-wide">
-                    {t("phone")}
-                  </span>
-                </a>
-
-                {/* Email */}
-                <a
-                  href="mailto:info@zelttaxi.at"
-                  className="flex items-center gap-4 text-platinum-light hover:text-white transition-colors group"
-                >
-                  <div className="w-9 h-9 rounded-full bg-graphite/60 border border-white/10 flex items-center justify-center shrink-0 group-hover:border-[#DFBA73]/60 transition-colors">
-                    <Mail className="w-4 h-4 text-[#DFBA73] shrink-0" strokeWidth={1.8} />
-                  </div>
-                  <span className="text-sm sm:text-base font-medium tracking-wide">
-                    {t("email")}
-                  </span>
-                </a>
-
-                {/* Location */}
-                <div className="flex items-center gap-4 text-platinum-light">
-                  <div className="w-9 h-9 rounded-full bg-graphite/60 border border-white/10 flex items-center justify-center shrink-0">
-                    <MapPin className="w-4 h-4 text-[#DFBA73] shrink-0" strokeWidth={1.8} />
-                  </div>
-                  <span className="text-sm sm:text-base font-medium tracking-wide">
-                    {t("location")}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Öffnungszeiten */}
-            <div>
-              <h3 className="text-lg sm:text-xl font-bold text-white tracking-tight mb-4">
-                {t("openingHoursTitle")}
-              </h3>
-
-              <div className="flex items-center gap-4 text-platinum-light">
-                <div className="w-9 h-9 rounded-full bg-graphite/60 border border-white/10 flex items-center justify-center shrink-0">
-                  <Clock className="w-4 h-4 text-[#DFBA73] shrink-0" strokeWidth={1.8} />
-                </div>
-                <span className="text-sm sm:text-base font-medium tracking-wide">
-                  {t("openingHoursValue")}
-                </span>
-              </div>
-            </div>
+            <ContactInfoPanel />
 
             {/* Social Media Icons */}
             <div className="pt-2 flex items-center gap-3">
