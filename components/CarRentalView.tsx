@@ -21,9 +21,11 @@ import {
 } from "lucide-react";
 import { submitRentalInquiry } from "@/app/actions/rental";
 import { WhatsAppIcon } from "./WhatsAppIcon";
+import { FormPrivacyConsent } from "./FormPrivacyConsent";
 
 export function CarRentalView() {
   const t = useTranslations("carRentalPage");
+  const tLegal = useTranslations("legal.formConsent");
   const locale = useLocale();
 
   // Form State
@@ -37,6 +39,7 @@ export function CarRentalView() {
 
   // Submission State
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [privacyAccepted, setPrivacyAccepted] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successData, setSuccessData] = useState<{
     referenceId?: string;
@@ -57,6 +60,11 @@ export function CarRentalView() {
     // Basic validation
     if (!name.trim() || !email.trim() || !phone.trim() || !pickup.trim() || !startDate.trim() || !endDate.trim()) {
       setErrorMessage(t("form.validationError"));
+      return;
+    }
+
+    if (!privacyAccepted) {
+      setErrorMessage(tLegal("requiredError"));
       return;
     }
 
@@ -98,6 +106,7 @@ export function CarRentalView() {
     setStartDate("");
     setEndDate("");
     setNotes("");
+    setPrivacyAccepted(false);
     setSuccessData(null);
     setErrorMessage(null);
   };
@@ -493,6 +502,19 @@ export function CarRentalView() {
                 className="w-full bg-transparent pr-3.5 py-3 text-xs sm:text-sm text-white placeholder:text-silver-muted/80 focus:outline-none rtl:pr-2 rtl:pl-3.5"
               />
             </div>
+
+            {/* GDPR Privacy & Terms Consent */}
+            <FormPrivacyConsent
+              id="rental-privacy-consent"
+              checked={privacyAccepted}
+              onChange={(checked) => {
+                setPrivacyAccepted(checked);
+                if (checked && errorMessage === tLegal("requiredError")) {
+                  setErrorMessage(null);
+                }
+              }}
+              disabled={isSubmitting}
+            />
 
             {/* CTA Button: MIETWAGEN ANFRAGEN > */}
             <div className="pt-2">

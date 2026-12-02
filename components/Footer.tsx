@@ -7,11 +7,13 @@ import { Phone, Mail } from "lucide-react";
 import { Logo } from "./Logo";
 import { useSiteSettings } from "@/lib/useSiteSettings";
 import { normalizeTelHref } from "@/lib/settings";
+import { useCookieConsent } from "./CookieConsent";
 
 export function Footer() {
   const t = useTranslations("footer");
   const tNav = useTranslations("nav");
   const { settings } = useSiteSettings();
+  const { openPreferences } = useCookieConsent();
 
   const currentYear = new Date().getFullYear();
 
@@ -134,10 +136,35 @@ export function Footer() {
           <div>
             © {currentYear} {settings.companyName}. {t("rights")}
           </div>
-          <div className="flex items-center gap-3">
-            <span className="hover:text-white cursor-pointer transition-colors">{t("privacy")}</span>
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
+            <Link
+              href="/privacy"
+              className="hover:text-[#DFBA73] transition-colors"
+            >
+              {t("privacy")}
+            </Link>
             <span className="text-hairline">|</span>
-            <span className="hover:text-white cursor-pointer transition-colors">{t("imprint")}</span>
+            <Link
+              href="/impressum"
+              className="hover:text-[#DFBA73] transition-colors"
+            >
+              {t("imprint")}
+            </Link>
+            <span className="text-hairline">|</span>
+            <Link
+              href="/terms"
+              className="hover:text-[#DFBA73] transition-colors"
+            >
+              {t("terms")}
+            </Link>
+            <span className="text-hairline">|</span>
+            <button
+              type="button"
+              onClick={openPreferences}
+              className="hover:text-[#DFBA73] cursor-pointer transition-colors"
+            >
+              {t("cookieSettings")}
+            </button>
           </div>
         </div>
       </div>

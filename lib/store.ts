@@ -448,6 +448,32 @@ export async function listAllInquiries(): Promise<{
   throw new Error("No database backend configured (DATABASE_URL or Supabase credentials missing).");
 }
 
+export async function getInquiryById(
+  type: "booking" | "rental" | "message",
+  id: string
+): Promise<BookingRow | RentalRow | ContactMessageRow | null> {
+  const table =
+    type === "booking" ? "bookings" : type === "rental" ? "rentals" : "contact_messages";
+
+  if (hasPostgresConfig()) {
+    await ensurePostgresSchema();
+    const res = await query<BookingRow | RentalRow | ContactMessageRow>(
+      `SELECT * FROM public.${table} WHERE id = $1 LIMIT 1`,
+      [id]
+    );
+    return res.rows[0] ?? null;
+  }
+
+  if (hasSupabaseConfig()) {
+    const sb = await getSupabaseAdminOrSessionClient();
+    const { data, error } = await sb.from(table).select("*").eq("id", id).maybeSingle();
+    if (error) throw new Error(error.message);
+    return (data as BookingRow | RentalRow | ContactMessageRow | null) ?? null;
+  }
+
+  throw new Error("No database backend configured.");
+}
+
 export async function updateInquiryStatus(
   type: "booking" | "rental" | "message",
   id: string,

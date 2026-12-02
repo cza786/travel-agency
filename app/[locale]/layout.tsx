@@ -7,7 +7,9 @@ import "../globals.css";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { BookingModalProvider } from "@/components/BookingModal";
-import { SpeedInsights } from "@vercel/speed-insights/next";
+import { CookieConsentProvider } from "@/components/CookieConsent";
+import { ConsentAwareSpeedInsights } from "@/components/ConsentAwareSpeedInsights";
+import { SITE_URL } from "@/lib/settings";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -43,7 +45,7 @@ export async function generateMetadata({
   return {
     title: titles[locale] || titles.de,
     description: descriptions[locale] || descriptions.de,
-    metadataBase: new URL("https://firstclassdrive.at"),
+    metadataBase: new URL(SITE_URL),
     alternates: {
       canonical: `/${locale}`,
       languages: {
@@ -55,7 +57,7 @@ export async function generateMetadata({
     openGraph: {
       title: titles[locale] || titles.de,
       description: descriptions[locale] || descriptions.de,
-      url: `https://firstclassdrive.at/${locale}`,
+      url: `${SITE_URL}/${locale}`,
       siteName: "First Class Drive",
       locale: locale === "ar" ? "ar_AE" : locale === "en" ? "en_US" : "de_AT",
       type: "website",
@@ -87,15 +89,17 @@ export default async function LocaleLayout({
     <html lang={locale} dir={isRtl ? "rtl" : "ltr"} className="dark scroll-smooth">
       <body className="min-h-screen bg-obsidian text-platinum-mid flex flex-col antialiased selection:bg-hairline selection:text-white">
         <NextIntlClientProvider messages={messages}>
-          <BookingModalProvider>
-            <Navbar />
-            <main className="flex-1 w-full">
-              {children}
-            </main>
-            <Footer />
-          </BookingModalProvider>
+          <CookieConsentProvider>
+            <BookingModalProvider>
+              <Navbar />
+              <main className="flex-1 w-full">
+                {children}
+              </main>
+              <Footer />
+            </BookingModalProvider>
+            <ConsentAwareSpeedInsights />
+          </CookieConsentProvider>
         </NextIntlClientProvider>
-        <SpeedInsights />
       </body>
     </html>
   );

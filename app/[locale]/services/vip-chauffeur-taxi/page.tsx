@@ -2,6 +2,7 @@ import React from "react";
 import type { Metadata } from "next";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { VipChauffeurTaxiView } from "@/components/VipChauffeurTaxiView";
+import { SITE_URL } from "@/lib/settings";
 
 export async function generateMetadata({
   params,
@@ -36,7 +37,7 @@ export async function generateMetadata({
     openGraph: {
       title: titles[locale] || titles.de,
       description: descriptions[locale] || descriptions.de,
-      url: `https://firstclassdrive.at/${locale}/services/vip-chauffeur-taxi`,
+      url: `${SITE_URL}/${locale}/services/vip-chauffeur-taxi`,
       siteName: "First Class Drive",
       locale: locale === "ar" ? "ar_AE" : locale === "en" ? "en_US" : "de_AT",
       type: "website",
@@ -67,7 +68,7 @@ export default async function VipChauffeurTaxiPage({
     "@graph": [
       {
         "@type": "TaxiService",
-        "@id": `https://firstclassdrive.at/${locale}/services/vip-chauffeur-taxi#service`,
+        "@id": `${SITE_URL}/${locale}/services/vip-chauffeur-taxi#service`,
         "name": t("metaTitle"),
         "serviceType": "VIP Chauffeur & Executive Taxi Service",
         "provider": {

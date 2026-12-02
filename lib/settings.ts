@@ -1,3 +1,7 @@
+export const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL || "https://taxizell.at"
+).replace(/\/+$/, "");
+
 export interface SiteSettings {
   companyName: string;
   supportEmail: string;

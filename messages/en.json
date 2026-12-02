@@ -320,12 +320,13 @@
     "mapBadgeSubtitle": "HERZLICH WILLKOMMEN"
   },
   "footer": {
-    "quickLinks": "Schnellzugriff",
-    "contact": "Kontakt",
+    "quickLinks": "Quick Links",
+    "contact": "Contact",
     "rights": "All rights reserved.",
     "imprint": "Imprint",
     "privacy": "Privacy Policy",
     "terms": "Terms & Conditions",
+    "cookieSettings": "Cookie Settings",
     "vipStandards": "VIP Standards",
     "fleet4Matic": "Mercedes-Benz 4MATIC Fleet",
     "transfers247": "24/7 Airport & City Transfers",
@@ -666,6 +667,197 @@
       "whatsappButton": "Confirm via WhatsApp",
       "anotherRequest": "New Rental Request",
       "validationError": "Please fill in all required fields (*)."
+    }
+  },
+  "cookieBanner": {
+    "title": "Privacy & Cookie Preferences",
+    "description": "We use strictly necessary storage for secure operation and language selection. With your consent, we also load external services such as Google Maps and anonymous performance metrics (Vercel Speed Insights).",
+    "acceptAll": "Accept All",
+    "rejectAll": "Essential Only",
+    "customize": "Preferences",
+    "savePreferences": "Save Preferences",
+    "close": "Close",
+    "alwaysActive": "Always Active",
+    "privacyLink": "Privacy Policy",
+    "imprintLink": "Imprint",
+    "modalTitle": "Manage Cookie & Privacy Preferences",
+    "modalSubtitle": "In accordance with Section 165(3) of the Austrian Telecommunications Act (TKG 2021) and Art. 6(1)(a) GDPR, you decide which optional services may be loaded. You can withdraw your consent at any time via the footer link.",
+    "categories": {
+      "necessaryTitle": "Strictly Necessary Storage",
+      "necessaryDesc": "Required for core functionality such as language preference (NEXT_LOCALE), your consent choice (fcd_cookie_consent), cached live contact settings (fcd_live_site_settings), and protected administrator authentication (fcd_admin_session). Legal basis: § 165(3) TKG 2021 & Art. 6(1)(f) GDPR.",
+      "externalMediaTitle": "External Media (Google Maps)",
+      "externalMediaDesc": "Enables the interactive Google Maps view (Google Ireland Limited / Google LLC, USA) on the Contact page. Loading the map transmits your IP address and device details to Google and may set cookies.",
+      "analyticsTitle": "Performance Analytics (Vercel Speed Insights)",
+      "analyticsDesc": "Helps us measure page load performance and technical reliability via Vercel Speed Insights (Vercel Inc., USA). No advertising profiles are created."
+    },
+    "mapGate": {
+      "badge": "GDPR Protection · 2-Click Gate",
+      "title": "Interactive Google Maps Location",
+      "description": "To protect your personal data, Google Maps (Google Ireland Limited / Google LLC, USA) is only loaded after your explicit consent. Loading the map transmits your IP address and browser metadata to Google.",
+      "loadButton": "Load Google Maps & Consent",
+      "settingsButton": "Cookie Settings",
+      "openExternal": "Open directly in Google Maps"
+    }
+  },
+  "legal": {
+    "lastUpdated": "Last updated: December 2026",
+    "backToHome": "Back to Home",
+    "openCookieSettings": "Manage Cookie Settings",
+    "placeholderNotice": "Notice for the website operator: Please verify and complete the statutory placeholders marked [To be completed] (legal form/owner name, exact street address, VAT/UID number, GISA/commercial register number) prior to public launch in accordance with § 5 ECG.",
+    "formConsent": {
+      "labelPrefix": "I have read the",
+      "privacyLink": "Privacy Policy",
+      "labelMiddle": "and consent to the processing of my data for handling my inquiry.",
+      "termsPrefix": "Our",
+      "termsLink": "Terms & Conditions",
+      "requiredError": "Please confirm that you have read the Privacy Policy to continue."
+    },
+    "imprint": {
+      "metaTitle": "Imprint (Impressum) | First Class Drive Zell am See",
+      "metaDesc": "Statutory corporate disclosures and legal imprint for First Class Drive pursuant to Austrian law (§ 5 ECG, § 14 UGB, § 63 GewO, § 24 MedienG).",
+      "badge": "Legal Disclosures",
+      "title": "Imprint",
+      "subtitle": "Mandatory statutory information pursuant to § 5 Austrian E-Commerce Act (ECG), § 14 Austrian Commercial Code (UGB), § 63 Trade Regulation Act (GewO), and § 25 Media Act (MedienG).",
+      "companySectionTitle": "Company & Media Owner Details",
+      "companyNameLabel": "Company Name",
+      "legalFormLabel": "Legal Form & Owner / Managing Director",
+      "legalFormValue": "[To be completed: e.g. Sole Proprietorship (e.U.) / GmbH – Full Name of Owner / Managing Director]",
+      "addressLabel": "Registered Business Address",
+      "addressPlaceholder": "[To be completed: Street & House Number], 5700 Zell am See, Salzburg, Austria",
+      "phoneLabel": "Phone",
+      "emailLabel": "Email",
+      "websiteLabel": "Website",
+      "tradeSectionTitle": "Trade License & Registration Details",
+      "businessPurposeLabel": "Business Purpose",
+      "businessPurposeValue": "Commercial passenger transportation by motor vehicle (licensed taxi and hire car / VIP chauffeur service), panoramic excursions, bicycle transport, and vehicle rental.",
+      "vatIdLabel": "VAT ID (UID-Nummer)",
+      "vatIdValue": "[To be completed: ATU00000000 or small business VAT exemption notice]",
+      "registerLabel": "Commercial Register No. & Court",
+      "registerValue": "[To be completed if registered: e.g. FN ... / Regional Court Salzburg]",
+      "gisaLabel": "Trade License / GISA Number",
+      "gisaValue": "[To be completed: GISA number from the Austrian Trade Information System]",
+      "authorityLabel": "Supervisory Trade Authority",
+      "authorityValue": "Bezirkshauptmannschaft Zell am See, Stadtplatz 1, 5700 Zell am See, Austria",
+      "chamberLabel": "Chamber Membership",
+      "chamberValue": "Salzburg Economic Chamber (WKS) – Division for Passenger Transport by Motor Vehicles",
+      "regulationsLabel": "Applicable Trade Regulations",
+      "regulationsValue": "Austrian Trade Regulation Act 1994 (GewO), Occasional Passenger Transport Act 1996 (GelverkG), Salzburg Taxi Tariff Regulation (available at ris.bka.gv.at)",
+      "disputeSectionTitle": "Consumer Dispute Resolution (§ 19 AStG)",
+      "disputeText": "Consumers have the option of submitting complaints to a recognized consumer arbitration board, such as the Austrian Consumer Arbitration Board (verbraucherschlichtung.at). Please note that we are neither obliged nor generally willing to participate in dispute resolution proceedings before a consumer arbitration board. However, we strive to resolve any concerns directly and promptly with our guests.",
+      "liabilitySectionTitle": "Disclaimer & Copyright",
+      "liabilityText1": "All content on this website is compiled and updated with the greatest care. Nevertheless, we assume no liability for the completeness, accuracy, or timeliness of the information provided, particularly regarding tariff adjustments or external road conditions.",
+      "liabilityText2": "Despite careful content control, we assume no liability for external links (e.g., Google Maps, WhatsApp). The respective operators are solely responsible for the content of linked pages. All texts, graphics, logos, and photographs on this website are protected by Austrian copyright law."
+    },
+    "privacy": {
+      "metaTitle": "Privacy Policy | First Class Drive Zell am See",
+      "metaDesc": "Information on how First Class Drive Zell am See processes personal data in compliance with GDPR and Austrian TKG 2021.",
+      "badge": "GDPR & TKG 2021",
+      "title": "Privacy Policy",
+      "subtitle": "Protecting your personal data is of utmost importance to us. We process your data exclusively on the basis of applicable statutory provisions (GDPR, Austrian DSG, TKG 2021).",
+      "s1Title": "1. Data Controller",
+      "s1Text": "The data controller responsible for data processing on this website is:",
+      "s2Title": "2. Hosting, Server Logs & Performance Telemetry",
+      "s2Text1": "When you visit our website, our hosting provider (Vercel Inc., USA) processes technically required connection data in server log files (IP address, date and time of access, requested URL, browser type, operating system, and referrer URL). This processing is necessary to ensure technical stability, security, and abuse prevention (Art. 6(1)(f) GDPR). For any data transfers to the USA, Vercel relies on the EU-US Data Privacy Framework (DPF) and Standard Contractual Clauses.",
+      "s2Text2": "Only if you have explicitly consented in the Cookie Settings (Art. 6(1)(a) GDPR), we use Vercel Speed Insights to collect anonymized page-load and performance telemetry. No advertising profiles are created.",
+      "s3Title": "3. Booking, Car Rental & Contact Inquiries",
+      "s3Text1": "When you submit an inquiry via our forms (ride booking, car rental inquiry, or contact form) or reach out via email or phone, we process the information you provide (name, email address, phone number, pickup and drop-off addresses, date, time, flight number, passenger/luggage counts, vehicle selection, and notes). The legal basis is the performance of pre-contractual measures or contract fulfillment (Art. 6(1)(b) GDPR) as well as our legitimate interest in responding to customer inquiries (Art. 6(1)(f) GDPR).",
+      "s3Text2": "Your inquiry data is stored in our database (PostgreSQL / Supabase) and transmitted via our email provider Resend (Resend Inc.) to our dispatch team as well as a confirmation copy to your email address. Inquiries are deleted once no longer required for handling your request, unless statutory retention obligations (e.g., 7 years under § 132 Austrian Federal Fiscal Code BAO for accounting records) apply.",
+      "s4Title": "4. WhatsApp Communication",
+      "s4Text": "You may choose to contact us directly via WhatsApp links (wa.me) or send a pre-filled booking inquiry via WhatsApp. The provider is WhatsApp Ireland Limited (Meta Group). Only when you actively click a WhatsApp link do you leave our website and transmit data to WhatsApp subject to its privacy policy. Where internal dispatch notifications are enabled, booking details are forwarded to our operations dispatch (Art. 6(1)(b) and (f) GDPR).",
+      "s5Title": "5. Address Autocomplete (Photon / OpenStreetMap)",
+      "s5Text": "To assist with entering pickup and destination addresses, our booking forms use Photon geocoding (Komoot GmbH, Germany, based on OpenStreetMap data) or Google Places if configured. Only when you actively type into the address field is your search query sent to the service to display matching address suggestions (Art. 6(1)(f) GDPR).",
+      "s6Title": "6. Google Maps (Prior Consent Required)",
+      "s6Text": "On our Contact page, the interactive Google Maps view (Google Ireland Limited / Google LLC, USA) is blocked by default and only loaded after your explicit consent via the Cookie Banner or the 2-Click button (Art. 6(1)(a) GDPR and § 165(3) TKG 2021). Without your consent, no connection to Google servers is established. Upon activation, your IP address and browser data are transmitted to Google; transfers to the USA rely on the EU-US Data Privacy Framework and Standard Contractual Clauses. You may withdraw your consent at any time via Cookie Settings.",
+      "s7Title": "7. Cookies & Local Storage",
+      "s7Text": "We distinguish between strictly necessary storage (exempt from consent under § 165(3) TKG 2021) and optional services that are only activated after your explicit consent:",
+      "cookieTableHeaders": {
+        "name": "Name",
+        "purpose": "Purpose",
+        "category": "Category",
+        "duration": "Retention"
+      },
+      "cookieRows": [
+        {
+          "name": "NEXT_LOCALE",
+          "purpose": "Stores your selected website language (German, English, or Arabic).",
+          "category": "Necessary",
+          "duration": "Session / 1 Year"
+        },
+        {
+          "name": "fcd_cookie_consent",
+          "purpose": "Stores your privacy and cookie consent preferences (Cookie & LocalStorage).",
+          "category": "Necessary",
+          "duration": "180 Days"
+        },
+        {
+          "name": "fcd_live_site_settings",
+          "purpose": "Local cache for current contact and company details (LocalStorage).",
+          "category": "Necessary",
+          "duration": "Until cleared"
+        },
+        {
+          "name": "fcd_admin_session",
+          "purpose": "Secure HttpOnly session cookie strictly for authorized administrators in /admin.",
+          "category": "Necessary (Admin)",
+          "duration": "Session"
+        },
+        {
+          "name": "Google Maps Embed",
+          "purpose": "Displays the interactive location map after explicit consent.",
+          "category": "External Media (Opt-in)",
+          "duration": "Until withdrawn"
+        },
+        {
+          "name": "Vercel Speed Insights",
+          "purpose": "Anonymous page speed and technical performance metrics after explicit consent.",
+          "category": "Analytics (Opt-in)",
+          "duration": "Until withdrawn"
+        }
+      ],
+      "s8Title": "8. Your Rights Under GDPR",
+      "s8Text1": "Under the GDPR, you have the right of access (Art. 15), rectification (Art. 16), erasure (Art. 17), restriction of processing (Art. 18), data portability (Art. 20), withdrawal of consent at any time with future effect (Art. 7(3)), and objection (Art. 21). Please contact us at the email address listed above to exercise any of these rights.",
+      "s8Text2": "If you believe that the processing of your personal data violates data protection law, you have the right to lodge a complaint with the competent supervisory authority: Austrian Data Protection Authority (Österreichische Datenschutzbehörde), Barichgasse 40–42, 1030 Vienna, Austria (dsb@dsb.gv.at, www.dsb.gv.at)."
+    },
+    "terms": {
+      "metaTitle": "Terms & Conditions | First Class Drive Zell am See",
+      "metaDesc": "General Terms and Conditions for VIP chauffeur services, airport transfers, taxi rides, and car rentals by First Class Drive in Zell am See, Austria.",
+      "badge": "Terms of Service",
+      "title": "General Terms & Conditions",
+      "subtitle": "Applicable to VIP chauffeur services, airport transfers, panoramic excursions, bicycle transfers, regular taxi rides, and vehicle rentals upon request.",
+      "sections": [
+        {
+          "title": "1. Scope & Conclusion of Contract",
+          "body": "These General Terms and Conditions govern all transportation and mobility services provided by First Class Drive, Zell am See, Austria. Inquiries submitted via our online booking, car rental, or contact forms constitute non-binding requests. A binding contract is concluded only upon our explicit confirmation (by email, telephone, or WhatsApp) or, for spontaneous taxi rides, upon boarding the vehicle."
+        },
+        {
+          "title": "2. Prices, Fixed Rates & Taximeter Tariffs",
+          "body": "All stated flat rates are in Euros and include statutory Austrian VAT as well as Austrian highway tolls unless expressly agreed otherwise. Standard flat rates apply for up to 4 passengers; for groups of 5–8 passengers, mountain transfers, or custom routes, individually confirmed rates apply. Regular taxi rides within the compulsory tariff zone are billed strictly according to the officially calibrated Salzburg Taxi Tariff Regulation."
+        },
+        {
+          "title": "3. Flight Monitoring, Waiting Times & Pickup",
+          "body": "For airport transfers, we monitor your provided flight number and adjust your pickup time free of charge within reasonable delay limits. Please notify us immediately if your arrival is significantly delayed or if you missed your flight. The meeting point at the airport is the agreed arrivals hall area."
+        },
+        {
+          "title": "4. Cancellations & No-Show Policy",
+          "body": "Cancellations or modifications of confirmed transfers are free of charge up to 24 hours prior to the scheduled pickup time. For cancellations less than 24 hours in advance or in case of a no-show without prior notice, we reserve the right to charge a cancellation fee of up to 50% (or up to 100% for no-shows) of the agreed fare, unless a lower damage is proven. Statutory note: Pursuant to § 18(1)(10) of the Austrian Distance and Off-Premises Contracts Act (FAGG), there is no general right of withdrawal for passenger transport or vehicle rental services booked for a specific date or period."
+        },
+        {
+          "title": "5. Passenger Obligations, Luggage, Sports Gear & Child Seats",
+          "body": "Passengers are legally required to wear seatbelts and follow safety instructions given by the chauffeur. Special luggage such as skis, snowboards, bicycles/e-bikes, and required child seats must be specified during inquiry so the appropriate vehicle and carrier equipment can be arranged. Transporting hazardous materials is prohibited."
+        },
+        {
+          "title": "6. Vehicle Rental (Car Hire Upon Request)",
+          "body": "Car rental requests are handled strictly upon inquiry. Handover of a rental vehicle requires a valid driver's license, valid ID/passport, execution of a separate written rental agreement, and the agreed security deposit. Insurance coverage and deductible terms specified in the individual rental contract apply."
+        },
+        {
+          "title": "7. Liability & Force Majeure",
+          "body": "We are liable for damages only in cases of intent or gross negligence, and for personal injury in accordance with mandatory statutory liability rules (EKHG). We accept no liability for delays or cancellations caused by force majeure, severe alpine weather, road closures, avalanche risk, or unforeseeable traffic disruptions."
+        },
+        {
+          "title": "8. Governing Law & Jurisdiction",
+          "body": "Austrian substantive law applies, excluding the UN Convention on Contracts for the International Sale of Goods (CISG). For consumers domiciled within the EU, mandatory consumer protection laws of their country of residence remain unaffected. For disputes with business clients, the competent court in Salzburg / Zell am See shall have exclusive jurisdiction."
+        }
+      ]
     }
   }
 }

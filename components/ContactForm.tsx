@@ -3,12 +3,15 @@
 import React, { useState, useTransition } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { submitContactMessage } from "@/app/actions/contact";
-import { ArrowRight, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
+import { CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
+import { FormPrivacyConsent } from "./FormPrivacyConsent";
 
 export function ContactForm() {
   const t = useTranslations("contact");
+  const tLegal = useTranslations("legal.formConsent");
   const locale = useLocale();
   const [isPending, startTransition] = useTransition();
+  const [privacyAccepted, setPrivacyAccepted] = useState(false);
   const [status, setStatus] = useState<{
     success?: boolean;
     message?: string;
@@ -19,6 +22,11 @@ export function ContactForm() {
     e.preventDefault();
     setStatus(null);
 
+    if (!privacyAccepted) {
+      setStatus({ success: false, error: tLegal("requiredError") });
+      return;
+    }
+
     const formData = new FormData(e.currentTarget);
     formData.set("locale", locale);
 
@@ -27,11 +35,12 @@ export function ContactForm() {
         const res = await submitContactMessage(formData);
         if (res.success) {
           setStatus({ success: true, message: res.message });
+          setPrivacyAccepted(false);
           (e.target as HTMLFormElement).reset();
         } else {
           setStatus({ success: false, error: res.error });
         }
-      } catch (err) {
+      } catch {
         setStatus({
           success: false,
           error: "Ein unerwarteter Fehler ist aufgetreten. Bitte versuchen Sie es erneut.",
@@ -111,6 +120,14 @@ export function ContactForm() {
             className="w-full bg-[#07090C] border border-white/10 rounded-xl px-4 py-3 text-white text-sm placeholder:text-silver-muted/40 focus:outline-none focus:border-[#DFBA73] focus:ring-1 focus:ring-[#DFBA73] transition-all resize-none min-h-[120px] disabled:opacity-50"
           />
         </div>
+
+        <FormPrivacyConsent
+          id="contact-privacy-consent"
+          checked={privacyAccepted}
+          onChange={setPrivacyAccepted}
+          includeTerms={false}
+          disabled={isPending}
+        />
 
         {/* Submit Button */}
         <div className="pt-2">

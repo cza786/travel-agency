@@ -12,8 +12,10 @@ import {
   Key,
   Trash2,
   AlertCircle,
+  CheckCircle2,
   X,
 } from "lucide-react";
+import type { StatusNotificationResult } from "@/lib/statusNotifications";
 
 interface BookingRecord {
   id: string;
@@ -77,6 +79,11 @@ function AdminBookingsContent({ initialQuery }: { initialQuery: string }) {
     id: string;
     label: string;
   } | null>(null);
+  const [statusNotice, setStatusNotice] = useState<{
+    label: string;
+    status: string;
+    notification: StatusNotificationResult;
+  } | null>(null);
 
   const fetchAllData = useCallback(async () => {
     try {
@@ -119,11 +126,39 @@ function AdminBookingsContent({ initialQuery }: { initialQuery: string }) {
     };
   }, [fetchAllData]);
 
+  const patchInquiryStatus = async (
+    type: "booking" | "rental" | "message",
+    id: string,
+    status: string,
+    label?: string
+  ) => {
+    const res = await fetch("/api/admin/bookings", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ type, id, status }),
+    });
+    if (!res.ok) {
+      const errJson = (await res.json().catch(() => ({}))) as { error?: string };
+      throw new Error(errJson.error || `HTTP ${res.status}`);
+    }
+    const payload = (await res.json().catch(() => ({}))) as {
+      notification?: StatusNotificationResult;
+    };
+    if (payload.notification?.triggered && label) {
+      setStatusNotice({
+        label,
+        status,
+        notification: payload.notification,
+      });
+    }
+  };
+
   const handleUpdateBookingStatus = async (
     bookingId: string,
     newStatus: BookingRecord["status"]
   ) => {
     const previous = bookings;
+    const target = bookings.find((b) => b.id === bookingId);
     setBookings((prev) =>
       prev.map((b) => (b.id === bookingId ? { ...b, status: newStatus } : b))
     );
@@ -132,15 +167,12 @@ function AdminBookingsContent({ initialQuery }: { initialQuery: string }) {
     }
 
     try {
-      const res = await fetch("/api/admin/bookings", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type: "booking", id: bookingId, status: newStatus }),
-      });
-      if (!res.ok) {
-        const errJson = (await res.json().catch(() => ({}))) as { error?: string };
-        throw new Error(errJson.error || `HTTP ${res.status}`);
-      }
+      await patchInquiryStatus(
+        "booking",
+        bookingId,
+        newStatus,
+        target ? `${target.full_name} (${target.reference_id})` : bookingId
+      );
     } catch (err) {
       setBookings(previous);
       setError(err instanceof Error ? err.message : "Failed to update booking status.");
@@ -152,6 +184,7 @@ function AdminBookingsContent({ initialQuery }: { initialQuery: string }) {
     newStatus: RentalRecord["status"]
   ) => {
     const previous = rentals;
+    const target = rentals.find((r) => r.id === rentalId);
     setRentals((prev) =>
       prev.map((r) => (r.id === rentalId ? { ...r, status: newStatus } : r))
     );
@@ -160,15 +193,12 @@ function AdminBookingsContent({ initialQuery }: { initialQuery: string }) {
     }
 
     try {
-      const res = await fetch("/api/admin/bookings", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type: "rental", id: rentalId, status: newStatus }),
-      });
-      if (!res.ok) {
-        const errJson = (await res.json().catch(() => ({}))) as { error?: string };
-        throw new Error(errJson.error || `HTTP ${res.status}`);
-      }
+      await patchInquiryStatus(
+        "rental",
+        rentalId,
+        newStatus,
+        target ? `${target.name} (${target.reference_id})` : rentalId
+      );
     } catch (err) {
       setRentals(previous);
       setError(err instanceof Error ? err.message : "Failed to update rental status.");
@@ -188,15 +218,7 @@ function AdminBookingsContent({ initialQuery }: { initialQuery: string }) {
     }
 
     try {
-      const res = await fetch("/api/admin/bookings", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type: "message", id: messageId, status: newStatus }),
-      });
-      if (!res.ok) {
-        const errJson = (await res.json().catch(() => ({}))) as { error?: string };
-        throw new Error(errJson.error || `HTTP ${res.status}`);
-      }
+      await patchInquiryStatus("message", messageId, newStatus);
     } catch (err) {
       setMessages(previous);
       setError(err instanceof Error ? err.message : "Failed to update message status.");
@@ -308,6 +330,66 @@ function AdminBookingsContent({ initialQuery }: { initialQuery: string }) {
         </div>
       )}
 
+      {statusNotice && (
+        <div className="p-4 rounded-xl bg-[#0D2016] border border-emerald-700/50 text-emerald-100 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start sm:items-center gap-2.5">
+            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5 sm:mt-0" />
+            <div className="space-y-1">
+              <p className="font-semibold text-white">
+                {statusNotice.label} marked as{" "}
+                <span className="capitalize text-[#DFBA73]">{statusNotice.status}</span>
+              </p>
+              <p className="text-[11px] text-emerald-200/80 flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span>
+                  Email ({statusNotice.notification.customerEmail}):{" "}
+                  {statusNotice.notification.email?.sent
+                    ? "Sent"
+                    : statusNotice.notification.email?.simulated
+                    ? "Simulated (RESEND_API_KEY not set)"
+                    : statusNotice.notification.email?.disabled
+                    ? "Disabled in Settings"
+                    : statusNotice.notification.email?.error || "Skipped"}
+                </span>
+                <span>•</span>
+                <span>
+                  WhatsApp ({statusNotice.notification.customerPhone}):{" "}
+                  {statusNotice.notification.whatsapp?.sent
+                    ? `Sent (${statusNotice.notification.whatsapp.provider})`
+                    : statusNotice.notification.whatsapp?.disabled
+                    ? "Disabled in Settings"
+                    : statusNotice.notification.whatsapp?.whatsappUrl
+                    ? "Ready to send manually"
+                    : statusNotice.notification.whatsapp?.error || "Skipped"}
+                </span>
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            {!statusNotice.notification.whatsapp?.sent &&
+              statusNotice.notification.whatsapp?.whatsappUrl && (
+                <a
+                  href={statusNotice.notification.whatsapp.whatsappUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#25D366] hover:bg-[#20BD5A] text-black font-bold text-[11px] transition-colors"
+                >
+                  <span>Send WhatsApp</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              )}
+            <button
+              type="button"
+              onClick={() => setStatusNotice(null)}
+              aria-label="Dismiss notification"
+              className="p-1 rounded-lg text-emerald-200/70 hover:text-white hover:bg-emerald-900/50 cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Main Tab Navigation */}
       <div className="flex items-center gap-2 border-b border-[#1C2433] pb-2 overflow-x-auto select-none">
         <button
@@ -315,18 +397,16 @@ function AdminBookingsContent({ initialQuery }: { initialQuery: string }) {
             setActiveTab("transfers");
             setStatusFilter("all");
           }}
-          className={`cursor-pointer px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 ${
-            activeTab === "transfers"
-              ? "bg-[#DFBA73] text-black shadow-lg shadow-amber-950/20"
-              : "bg-[#0D121B] text-gray-400 hover:text-white hover:bg-[#121824]"
-          }`}
+          className={`cursor-pointer px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 ${activeTab === "transfers"
+            ? "bg-[#DFBA73] text-black shadow-lg shadow-amber-950/20"
+            : "bg-[#0D121B] text-gray-400 hover:text-white hover:bg-[#121824]"
+            }`}
         >
           <Car className="w-4 h-4" />
           <span>Transfer Bookings</span>
           <span
-            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-              activeTab === "transfers" ? "bg-black/20 text-black" : "bg-[#1E2638] text-gray-300"
-            }`}
+            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${activeTab === "transfers" ? "bg-black/20 text-black" : "bg-[#1E2638] text-gray-300"
+              }`}
           >
             {bookings.length}
           </span>
@@ -337,18 +417,16 @@ function AdminBookingsContent({ initialQuery }: { initialQuery: string }) {
             setActiveTab("rentals");
             setStatusFilter("all");
           }}
-          className={`cursor-pointer px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 ${
-            activeTab === "rentals"
-              ? "bg-[#DFBA73] text-black shadow-lg shadow-amber-950/20"
-              : "bg-[#0D121B] text-gray-400 hover:text-white hover:bg-[#121824]"
-          }`}
+          className={`cursor-pointer px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 ${activeTab === "rentals"
+            ? "bg-[#DFBA73] text-black shadow-lg shadow-amber-950/20"
+            : "bg-[#0D121B] text-gray-400 hover:text-white hover:bg-[#121824]"
+            }`}
         >
           <Key className="w-4 h-4" />
           <span>Car Rentals</span>
           <span
-            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-              activeTab === "rentals" ? "bg-black/20 text-black" : "bg-[#1E2638] text-gray-300"
-            }`}
+            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${activeTab === "rentals" ? "bg-black/20 text-black" : "bg-[#1E2638] text-gray-300"
+              }`}
           >
             {rentals.length}
           </span>
@@ -359,18 +437,16 @@ function AdminBookingsContent({ initialQuery }: { initialQuery: string }) {
             setActiveTab("messages");
             setStatusFilter("all");
           }}
-          className={`cursor-pointer px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 ${
-            activeTab === "messages"
-              ? "bg-[#DFBA73] text-black shadow-lg shadow-amber-950/20"
-              : "bg-[#0D121B] text-gray-400 hover:text-white hover:bg-[#121824]"
-          }`}
+          className={`cursor-pointer px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 ${activeTab === "messages"
+            ? "bg-[#DFBA73] text-black shadow-lg shadow-amber-950/20"
+            : "bg-[#0D121B] text-gray-400 hover:text-white hover:bg-[#121824]"
+            }`}
         >
           <MessageSquare className="w-4 h-4" />
           <span>Contact Messages</span>
           <span
-            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-              activeTab === "messages" ? "bg-black/20 text-black" : "bg-[#1E2638] text-gray-300"
-            }`}
+            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${activeTab === "messages" ? "bg-black/20 text-black" : "bg-[#1E2638] text-gray-300"
+              }`}
           >
             {messages.length}
           </span>
@@ -389,8 +465,8 @@ function AdminBookingsContent({ initialQuery }: { initialQuery: string }) {
               activeTab === "transfers"
                 ? "Search by customer name, ref ID, route or email..."
                 : activeTab === "rentals"
-                ? "Search by renter name, ref ID, pickup or email..."
-                : "Search by contact name, message or email..."
+                  ? "Search by renter name, ref ID, pickup or email..."
+                  : "Search by contact name, message or email..."
             }
             className="w-full bg-[#111723] border border-[#212B3D] focus:border-[#DFBA73] rounded-xl pl-10 pr-4 py-2.5 text-xs sm:text-sm text-white placeholder-gray-500 outline-none transition-colors"
           />
@@ -404,11 +480,10 @@ function AdminBookingsContent({ initialQuery }: { initialQuery: string }) {
             <button
               key={st}
               onClick={() => setStatusFilter(st)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold capitalize whitespace-nowrap cursor-pointer transition-all ${
-                statusFilter === st
-                  ? "bg-[#DFBA73] text-black shadow-sm"
-                  : "bg-[#111723] text-gray-400 hover:text-white hover:bg-[#161E2D]"
-              }`}
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold capitalize whitespace-nowrap cursor-pointer transition-all ${statusFilter === st
+                ? "bg-[#DFBA73] text-black shadow-sm"
+                : "bg-[#111723] text-gray-400 hover:text-white hover:bg-[#161E2D]"
+                }`}
             >
               {st}
             </button>
@@ -479,15 +554,14 @@ function AdminBookingsContent({ initialQuery }: { initialQuery: string }) {
                             e.target.value as BookingRecord["status"]
                           )
                         }
-                        className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border outline-none cursor-pointer ${
-                          b.status === "confirmed"
-                            ? "bg-[#0D2818] text-[#34D399] border-[#059669]/40"
-                            : b.status === "pending"
+                        className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border outline-none cursor-pointer ${b.status === "confirmed"
+                          ? "bg-[#0D2818] text-[#34D399] border-[#059669]/40"
+                          : b.status === "pending"
                             ? "bg-[#332200] text-[#FBBF24] border-[#D97706]/40"
                             : b.status === "cancelled"
-                            ? "bg-[#2D1214] text-[#F87171] border-[#DC2626]/40"
-                            : "bg-[#182335] text-[#60A5FA] border-[#3B82F6]/40"
-                        }`}
+                              ? "bg-[#2D1214] text-[#F87171] border-[#DC2626]/40"
+                              : "bg-[#182335] text-[#60A5FA] border-[#3B82F6]/40"
+                          }`}
                       >
                         <option value="pending" className="bg-[#121824] text-white">Pending</option>
                         <option value="confirmed" className="bg-[#121824] text-white">Confirmed</option>
@@ -585,15 +659,14 @@ function AdminBookingsContent({ initialQuery }: { initialQuery: string }) {
                             e.target.value as RentalRecord["status"]
                           )
                         }
-                        className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border outline-none cursor-pointer ${
-                          r.status === "confirmed"
-                            ? "bg-[#0D2818] text-[#34D399] border-[#059669]/40"
-                            : r.status === "pending"
+                        className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border outline-none cursor-pointer ${r.status === "confirmed"
+                          ? "bg-[#0D2818] text-[#34D399] border-[#059669]/40"
+                          : r.status === "pending"
                             ? "bg-[#332200] text-[#FBBF24] border-[#D97706]/40"
                             : r.status === "cancelled"
-                            ? "bg-[#2D1214] text-[#F87171] border-[#DC2626]/40"
-                            : "bg-[#182335] text-[#60A5FA] border-[#3B82F6]/40"
-                        }`}
+                              ? "bg-[#2D1214] text-[#F87171] border-[#DC2626]/40"
+                              : "bg-[#182335] text-[#60A5FA] border-[#3B82F6]/40"
+                          }`}
                       >
                         <option value="pending" className="bg-[#121824] text-white">Pending</option>
                         <option value="confirmed" className="bg-[#121824] text-white">Confirmed</option>
@@ -689,13 +762,12 @@ function AdminBookingsContent({ initialQuery }: { initialQuery: string }) {
                             e.target.value as ContactRecord["status"]
                           )
                         }
-                        className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border outline-none cursor-pointer ${
-                          m.status === "unread"
-                            ? "bg-[#332200] text-[#FBBF24] border-[#D97706]/40"
-                            : m.status === "read"
+                        className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border outline-none cursor-pointer ${m.status === "unread"
+                          ? "bg-[#332200] text-[#FBBF24] border-[#D97706]/40"
+                          : m.status === "read"
                             ? "bg-[#182335] text-[#60A5FA] border-[#3B82F6]/40"
                             : "bg-[#0D2818] text-[#34D399] border-[#059669]/40"
-                        }`}
+                          }`}
                       >
                         <option value="unread" className="bg-[#121824] text-white">Unread</option>
                         <option value="read" className="bg-[#121824] text-white">Read</option>

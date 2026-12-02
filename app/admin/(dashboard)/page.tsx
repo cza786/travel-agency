@@ -402,9 +402,9 @@ export default function AdminDashboardPage() {
                     >
                       <defs>
                         <linearGradient id="goldArea" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#DFBA73" stopOpacity="0.32" />
-                          <stop offset="60%" stopColor="#DFBA73" stopOpacity="0.08" />
-                          <stop offset="100%" stopColor="#DFBA73" stopOpacity="0" />
+                          <stop offset="0%" stopColor="#C9A768" stopOpacity="0.16" />
+                          <stop offset="65%" stopColor="#C9A768" stopOpacity="0.03" />
+                          <stop offset="100%" stopColor="#C9A768" stopOpacity="0" />
                         </linearGradient>
                       </defs>
 
@@ -412,34 +412,34 @@ export default function AdminDashboardPage() {
                       <path
                         d={chartGeometry.linePath}
                         fill="none"
-                        stroke="#DFBA73"
-                        strokeWidth="2.5"
+                        stroke="#C9A768"
+                        strokeWidth="2"
                         vectorEffect="non-scaling-stroke"
                         strokeLinecap="round"
                         strokeLinejoin="round"
                       />
                     </svg>
 
-                    {/* Active Vertical Crosshair */}
+                    {/* Active Vertical Hairline */}
                     {activePoint && (
                       <div
-                        className="absolute top-0 bottom-0 w-px border-l border-dashed border-[#DFBA73]/50 pointer-events-none"
+                        className="absolute top-0 bottom-0 w-px bg-[#2A3548] pointer-events-none"
                         style={{ left: `${activePoint.xPct}%` }}
                       />
                     )}
 
-                    {/* Crisp Circular Data Points */}
+                    {/* Clean Data Points */}
                     {chartGeometry.points.map((pt, idx) => {
                       const isActive = hoveredIndex === idx;
                       return (
                         <div
                           key={pt.dateKey}
-                          className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full pointer-events-none transition-all duration-150 ${
+                          className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full pointer-events-none transition-colors duration-150 ${
                             isActive
-                              ? "w-3.5 h-3.5 bg-white border-2 border-[#DFBA73] shadow-[0_0_12px_rgba(223,186,115,0.85)] z-10"
+                              ? "w-2.5 h-2.5 bg-[#D4B375] ring-[3px] ring-[#0D121B] z-10"
                               : pt.total > 0
-                              ? "w-2.5 h-2.5 bg-white border-2 border-[#DFBA73]"
-                              : "w-1.5 h-1.5 bg-[#DFBA73]"
+                              ? "w-2 h-2 bg-[#0D121B] border-[1.5px] border-[#C9A768]"
+                              : "w-1.5 h-1.5 bg-[#2F3B4F]"
                           }`}
                           style={{ left: `${pt.xPct}%`, top: `${pt.yPct}%` }}
                         />
@@ -449,7 +449,7 @@ export default function AdminDashboardPage() {
                     {/* Hover Tooltip with Breakdown */}
                     {activePoint && (
                       <div
-                        className="absolute z-20 pointer-events-none min-w-[172px] rounded-xl bg-[#0A0E15]/95 backdrop-blur-md border border-[#DFBA73]/40 px-3.5 py-2.5 shadow-2xl"
+                        className="absolute z-20 pointer-events-none min-w-[172px] rounded-xl bg-[#0E141F] border border-[#242E42] px-3.5 py-2.5 shadow-xl"
                         style={{
                           left: `${activePoint.xPct}%`,
                           top:

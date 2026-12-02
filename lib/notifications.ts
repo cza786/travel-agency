@@ -12,8 +12,14 @@ export const DISPATCH_EMAIL =
 export const RESEND_FROM_EMAIL =
   process.env.RESEND_FROM_EMAIL || "First Class Drive <info@taxizell.at>";
 
+export function normalizeInternationalWhatsAppDigits(phone: string): string {
+  const digits = normalizeWhatsAppDigits(phone);
+  // Convert international 00-prefixed numbers (e.g. 0043...) to E.164 digits (43...)
+  return digits.startsWith("00") ? digits.slice(2) : digits;
+}
+
 export function buildWhatsAppUrl(message: string, phoneOverride?: string): string {
-  const digits = normalizeWhatsAppDigits(phoneOverride || DISPATCH_WHATSAPP_PHONE);
+  const digits = normalizeInternationalWhatsAppDigits(phoneOverride || DISPATCH_WHATSAPP_PHONE);
   return `https://wa.me/${digits || DISPATCH_WHATSAPP_PHONE}?text=${encodeURIComponent(message)}`;
 }
 
@@ -21,14 +27,18 @@ async function resolveNotificationConfig() {
   try {
     const { settings } = await getSiteSettings();
     return {
+      companyName: settings.companyName || "First Class Drive",
       dispatchEmail: settings.supportEmail || DISPATCH_EMAIL,
-      whatsappPhone: normalizeWhatsAppDigits(settings.whatsappNumber || settings.phoneNumber) || DISPATCH_WHATSAPP_PHONE,
+      phoneNumber: settings.phoneNumber || "+43 660 2276300",
+      whatsappPhone: normalizeInternationalWhatsAppDigits(settings.whatsappNumber || settings.phoneNumber) || DISPATCH_WHATSAPP_PHONE,
       emailEnabled: settings.emailNotifications,
       whatsappEnabled: settings.whatsappNotifications,
     };
   } catch {
     return {
+      companyName: "First Class Drive",
       dispatchEmail: DISPATCH_EMAIL,
+      phoneNumber: "+43 660 2276300",
       whatsappPhone: DISPATCH_WHATSAPP_PHONE,
       emailEnabled: true,
       whatsappEnabled: true,
@@ -42,6 +52,21 @@ interface DispatchEmailOptions {
   replyTo?: string;
   customerCopyTo?: string;
   customerCopySubject?: string;
+}
+
+export interface EmailSendResult {
+  sent: boolean;
+  simulated?: boolean;
+  disabled?: boolean;
+  error?: string;
+}
+
+export interface WhatsAppSendResult {
+  sent: boolean;
+  disabled?: boolean;
+  provider?: string;
+  whatsappUrl: string | null;
+  error?: string;
 }
 
 export async function sendDispatchEmail({
@@ -97,14 +122,64 @@ export async function sendDispatchEmail({
 }
 
 /**
- * Automatically sends a WhatsApp message to the configured dispatch WhatsApp number
- * using the configured server-side provider (Meta Cloud API, Twilio, CallMeBot, or custom webhook).
+ * Sends a transactional email directly to a customer (e.g., on booking/rental status change).
  */
-export async function sendAutomaticWhatsApp(message: string): Promise<void> {
-  const cfg = await resolveNotificationConfig();
-  if (!cfg.whatsappEnabled) return;
-  const phone = cfg.whatsappPhone;
+export async function sendCustomerEmail({
+  to,
+  subject,
+  html,
+  replyTo,
+}: {
+  to: string;
+  subject: string;
+  html: string;
+  replyTo?: string;
+}): Promise<EmailSendResult> {
+  const trimmedTo = to.trim();
+  if (!trimmedTo) {
+    return { sent: false, error: "Customer email is empty." };
+  }
 
+  const cfg = await resolveNotificationConfig();
+  if (!cfg.emailEnabled) {
+    return { sent: false, disabled: true };
+  }
+
+  const resendApiKey = process.env.RESEND_API_KEY;
+  if (!resendApiKey) {
+    console.log(
+      `[CUSTOMER EMAIL SIMULATION] Target: ${trimmedTo} | Subject: ${subject}. Set RESEND_API_KEY to send live emails.`
+    );
+    return { sent: false, simulated: true };
+  }
+
+  try {
+    const resend = new Resend(resendApiKey);
+    const { error } = await resend.emails.send({
+      from: RESEND_FROM_EMAIL,
+      to: [trimmedTo],
+      replyTo: replyTo || cfg.dispatchEmail,
+      subject,
+      html,
+    });
+
+    if (error) {
+      console.error("Resend customer status email error:", error);
+      return { sent: false, error: error.message || "Resend API error" };
+    }
+    return { sent: true };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Email request failed";
+    console.error("Customer email error:", err);
+    return { sent: false, error: message };
+  }
+}
+
+async function deliverWhatsAppViaProvider(
+  phoneDigits: string,
+  message: string,
+  options: { allowCallMeBot: boolean }
+): Promise<{ sent: boolean; provider?: string; error?: string }> {
   // 1. Meta WhatsApp Cloud API
   const cloudToken = process.env.WHATSAPP_CLOUD_ACCESS_TOKEN;
   const cloudPhoneId = process.env.WHATSAPP_CLOUD_PHONE_NUMBER_ID;
@@ -120,18 +195,22 @@ export async function sendAutomaticWhatsApp(message: string): Promise<void> {
           },
           body: JSON.stringify({
             messaging_product: "whatsapp",
-            to: phone,
+            to: phoneDigits,
             type: "text",
             text: { body: message },
           }),
         }
       );
       if (!res.ok) {
-        console.error("WhatsApp Cloud API error:", res.status, await res.text());
+        const text = await res.text();
+        console.error("WhatsApp Cloud API error:", res.status, text);
+        return { sent: false, provider: "meta", error: `HTTP ${res.status}` };
       }
-      return;
+      return { sent: true, provider: "meta" };
     } catch (err) {
+      const errMsg = err instanceof Error ? err.message : "Request failed";
       console.error("WhatsApp Cloud API request failed:", err);
+      return { sent: false, provider: "meta", error: errMsg };
     }
   }
 
@@ -147,7 +226,7 @@ export async function sendAutomaticWhatsApp(message: string): Promise<void> {
         : `whatsapp:${twilioFrom}`;
       const params = new URLSearchParams({
         From: fromFormatted,
-        To: `whatsapp:+${phone}`,
+        To: `whatsapp:+${phoneDigits}`,
         Body: message,
       });
 
@@ -163,28 +242,36 @@ export async function sendAutomaticWhatsApp(message: string): Promise<void> {
         }
       );
       if (!res.ok) {
-        console.error("Twilio WhatsApp error:", res.status, await res.text());
+        const text = await res.text();
+        console.error("Twilio WhatsApp error:", res.status, text);
+        return { sent: false, provider: "twilio", error: `HTTP ${res.status}` };
       }
-      return;
+      return { sent: true, provider: "twilio" };
     } catch (err) {
+      const errMsg = err instanceof Error ? err.message : "Request failed";
       console.error("Twilio WhatsApp request failed:", err);
+      return { sent: false, provider: "twilio", error: errMsg };
     }
   }
 
-  // 3. CallMeBot API
+  // 3. CallMeBot API (dispatch phone only; API keys are bound to a single registered recipient)
   const callMeBotKey = process.env.CALLMEBOT_API_KEY;
-  if (callMeBotKey) {
+  if (options.allowCallMeBot && callMeBotKey) {
     try {
-      const url = `https://api.callmebot.com/whatsapp.php?phone=+${phone}&text=${encodeURIComponent(
+      const url = `https://api.callmebot.com/whatsapp.php?phone=+${phoneDigits}&text=${encodeURIComponent(
         message
       )}&apikey=${encodeURIComponent(callMeBotKey)}`;
       const res = await fetch(url);
       if (!res.ok) {
-        console.error("CallMeBot WhatsApp error:", res.status, await res.text());
+        const text = await res.text();
+        console.error("CallMeBot WhatsApp error:", res.status, text);
+        return { sent: false, provider: "callmebot", error: `HTTP ${res.status}` };
       }
-      return;
+      return { sent: true, provider: "callmebot" };
     } catch (err) {
+      const errMsg = err instanceof Error ? err.message : "Request failed";
       console.error("CallMeBot request failed:", err);
+      return { sent: false, provider: "callmebot", error: errMsg };
     }
   }
 
@@ -196,21 +283,81 @@ export async function sendAutomaticWhatsApp(message: string): Promise<void> {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          to: `+${phone}`,
-          phone,
+          to: `+${phoneDigits}`,
+          phone: phoneDigits,
           message,
         }),
       });
       if (!res.ok) {
-        console.error("WhatsApp webhook error:", res.status, await res.text());
+        const text = await res.text();
+        console.error("WhatsApp webhook error:", res.status, text);
+        return { sent: false, provider: "webhook", error: `HTTP ${res.status}` };
       }
-      return;
+      return { sent: true, provider: "webhook" };
     } catch (err) {
+      const errMsg = err instanceof Error ? err.message : "Request failed";
       console.error("WhatsApp webhook request failed:", err);
+      return { sent: false, provider: "webhook", error: errMsg };
     }
   }
 
-  console.log(
-    `[WHATSAPP NOTICE] Target: +${phone}. No automatic WhatsApp provider configured; click-to-chat wa.me URL returned to customer.`
-  );
+  return { sent: false };
 }
+
+/**
+ * Automatically sends a WhatsApp message to the configured dispatch WhatsApp number
+ * using the configured server-side provider (Meta Cloud API, Twilio, CallMeBot, or custom webhook).
+ */
+export async function sendAutomaticWhatsApp(message: string): Promise<void> {
+  const cfg = await resolveNotificationConfig();
+  if (!cfg.whatsappEnabled) return;
+
+  const result = await deliverWhatsAppViaProvider(cfg.whatsappPhone, message, {
+    allowCallMeBot: true,
+  });
+
+  if (!result.sent && !result.provider) {
+    console.log(
+      `[WHATSAPP NOTICE] Target: +${cfg.whatsappPhone}. No automatic WhatsApp provider configured; click-to-chat wa.me URL returned to customer.`
+    );
+  }
+}
+
+/**
+ * Automatically sends a WhatsApp status message to a customer's phone number when a multi-recipient
+ * provider is configured, and always returns a pre-filled click-to-chat wa.me URL fallback.
+ */
+export async function sendCustomerWhatsApp(
+  customerPhone: string,
+  message: string
+): Promise<WhatsAppSendResult> {
+  const digits = normalizeInternationalWhatsAppDigits(customerPhone);
+  if (digits.length < 6) {
+    return { sent: false, whatsappUrl: null, error: "Invalid customer phone number." };
+  }
+
+  const whatsappUrl = `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
+  const cfg = await resolveNotificationConfig();
+  if (!cfg.whatsappEnabled) {
+    return { sent: false, disabled: true, whatsappUrl };
+  }
+
+  const result = await deliverWhatsAppViaProvider(digits, message, {
+    allowCallMeBot: false,
+  });
+
+  if (!result.sent && !result.provider) {
+    console.log(
+      `[CUSTOMER WHATSAPP NOTICE] Target: +${digits}. No multi-recipient WhatsApp provider configured; wa.me URL returned for admin.`
+    );
+  }
+
+  return {
+    sent: result.sent,
+    provider: result.provider,
+    whatsappUrl,
+    error: result.error,
+  };
+}
+
+export { resolveNotificationConfig };

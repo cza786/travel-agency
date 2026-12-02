@@ -2,6 +2,7 @@ import React from "react";
 import type { Metadata } from "next";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { PanoramicExcursionsView } from "@/components/PanoramicExcursionsView";
+import { SITE_URL } from "@/lib/settings";
 
 export async function generateMetadata({
   params,
@@ -36,7 +37,7 @@ export async function generateMetadata({
     openGraph: {
       title: titles[locale] || titles.de,
       description: descriptions[locale] || descriptions.de,
-      url: `https://firstclassdrive.at/${locale}/services/panoramic-excursions`,
+      url: `${SITE_URL}/${locale}/services/panoramic-excursions`,
       siteName: "First Class Drive",
       locale: locale === "ar" ? "ar_AE" : locale === "en" ? "en_US" : "de_AT",
       type: "website",
@@ -67,7 +68,7 @@ export default async function PanoramicExcursionsPage({
     "@graph": [
       {
         "@type": "TouristTrip",
-        "@id": `https://firstclassdrive.at/${locale}/services/panoramic-excursions#trip`,
+        "@id": `${SITE_URL}/${locale}/services/panoramic-excursions#trip`,
         "name": t("metaTitle"),
         "description": t("metaDesc"),
         "touristType": ["Sightseeing", "Nature", "Luxury Travel"],

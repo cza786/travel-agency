@@ -326,6 +326,7 @@
     "imprint": "Impressum",
     "privacy": "Datenschutz",
     "terms": "AGB",
+    "cookieSettings": "Cookie-Einstellungen",
     "vipStandards": "VIP Standards",
     "fleet4Matic": "Mercedes-Benz 4MATIC Flotte",
     "transfers247": "24/7 Flughafen & Stadttransfers",
@@ -666,6 +667,197 @@
       "whatsappButton": "Direkt via WhatsApp abstimmen",
       "anotherRequest": "Neue Mietwagenanfrage",
       "validationError": "Bitte füllen Sie alle erforderlichen Pflichtfelder (*) aus."
+    }
+  },
+  "cookieBanner": {
+    "title": "Datenschutz- & Cookie-Einstellungen",
+    "description": "Wir verwenden technisch notwendige Cookies für den sicheren Betrieb und die Sprachauswahl unserer Website. Mit Ihrer Einwilligung laden wir zudem externe Dienste wie Google Maps sowie anonyme Performance-Messungen (Vercel Speed Insights).",
+    "acceptAll": "Alle akzeptieren",
+    "rejectAll": "Nur Notwendige",
+    "customize": "Einstellungen",
+    "savePreferences": "Auswahl speichern",
+    "close": "Schließen",
+    "alwaysActive": "Immer aktiv",
+    "privacyLink": "Datenschutzerklärung",
+    "imprintLink": "Impressum",
+    "modalTitle": "Cookie- & Datenschutzeinstellungen verwalten",
+    "modalSubtitle": "Gemäß § 165 Abs. 3 TKG 2021 und Art. 6 Abs. 1 lit. a DSGVO entscheiden Sie selbst, welche optionalen Dienste geladen werden dürfen. Sie können Ihre Einwilligung jederzeit über den Link im Footer widerrufen.",
+    "categories": {
+      "necessaryTitle": "Technisch notwendige Speicherungen",
+      "necessaryDesc": "Erforderlich für Grundfunktionen wie Sprachpräferenz (NEXT_LOCALE), Ihre Einwilligungsauswahl (fcd_cookie_consent), zwischengespeicherte Kontaktdaten (fcd_live_site_settings) sowie die geschützte Sitzungsverwaltung im Administrationsbereich (fcd_admin_session). Rechtsgrundlage: § 165 Abs. 3 TKG 2021 und Art. 6 Abs. 1 lit. f DSGVO.",
+      "externalMediaTitle": "Externe Medien (Google Maps)",
+      "externalMediaDesc": "Ermöglicht die Anzeige der interaktiven Standortkarte von Google Maps (Google Ireland Limited / Google LLC, USA) auf der Kontaktseite. Beim Laden werden Ihre IP-Adresse und Gerätedaten an Google übermittelt und ggf. Cookies gesetzt.",
+      "analyticsTitle": "Performance-Analyse (Vercel Speed Insights)",
+      "analyticsDesc": "Hilft uns, Ladezeiten und technische Stabilität unserer Website über Vercel Speed Insights (Vercel Inc., USA) zu messen und zu verbessern. Es werden keine Werbeprofile erstellt."
+    },
+    "mapGate": {
+      "badge": "DSGVO-Schutz · 2-Klick-Lösung",
+      "title": "Interaktive Karte von Google Maps",
+      "description": "Zum Schutz Ihrer personenbezogenen Daten wird Google Maps (Google Ireland Limited / Google LLC, USA) erst nach Ihrer ausdrücklichen Einwilligung geladen. Beim Laden werden Ihre IP-Adresse und Browserinformationen an Google übertragen.",
+      "loadButton": "Google Maps laden & zustimmen",
+      "settingsButton": "Cookie-Einstellungen",
+      "openExternal": "Direkt in Google Maps öffnen"
+    }
+  },
+  "legal": {
+    "lastUpdated": "Stand: Dezember 2026",
+    "backToHome": "Zurück zur Startseite",
+    "openCookieSettings": "Cookie-Einstellungen verwalten",
+    "placeholderNotice": "Hinweis für den Website-Betreiber: Bitte ergänzen bzw. verifizieren Sie die mit [Bitte ergänzen] markierten gesetzlichen Pflichtangaben (Inhaber/Rechtsform, genaue Straßenanschrift, UID-Nummer, GISA-Zahl / Firmenbuchnummer) vor dem Produktivbetrieb gemäß § 5 ECG.",
+    "formConsent": {
+      "labelPrefix": "Ich habe die",
+      "privacyLink": "Datenschutzerklärung",
+      "labelMiddle": "zur Kenntnis genommen und stimme der Verarbeitung meiner Angaben zur Bearbeitung meiner Anfrage zu.",
+      "termsPrefix": "Es gelten unsere",
+      "termsLink": "AGB",
+      "requiredError": "Bitte bestätigen Sie die Kenntnisnahme der Datenschutzerklärung, um fortzufahren."
+    },
+    "imprint": {
+      "metaTitle": "Impressum | First Class Drive Zell am See",
+      "metaDesc": "Gesetzliche Pflichtangaben und Impressum von First Class Drive gemäß § 5 ECG, § 14 UGB, § 63 GewO und § 24 MedienG.",
+      "badge": "Rechtliche Informationen",
+      "title": "Impressum",
+      "subtitle": "Informationspflicht laut § 5 E-Commerce-Gesetz (ECG), § 14 Unternehmensgesetzbuch (UGB), § 63 Gewerbeordnung (GewO) und Offenlegungspflicht laut § 25 Mediengesetz.",
+      "companySectionTitle": "Unternehmensangaben & Medieninhaber",
+      "companyNameLabel": "Unternehmensbezeichnung",
+      "legalFormLabel": "Rechtsform & Inhaber / Geschäftsführung",
+      "legalFormValue": "[Bitte ergänzen: z. B. Einzelunternehmen (e.U.) / GmbH – Vor- und Nachname des Inhabers bzw. Geschäftsführers]",
+      "addressLabel": "Unternehmenssitz / Anschrift",
+      "addressPlaceholder": "[Bitte ergänzen: Straße & Hausnummer], 5700 Zell am See, Salzburg, Österreich",
+      "phoneLabel": "Telefon",
+      "emailLabel": "E-Mail",
+      "websiteLabel": "Website",
+      "tradeSectionTitle": "Gewerbe- & Registerdaten",
+      "businessPurposeLabel": "Unternehmensgegenstand",
+      "businessPurposeValue": "Personenbeförderung mit Personenkraftwagen (Konzessioniertes Taxi- und Mietwagengewerbe / VIP Chauffeurservice), Ausflugsfahrten, Fahrradtransport und Fahrzeugvermietung.",
+      "vatIdLabel": "UID-Nummer",
+      "vatIdValue": "[Bitte ergänzen: ATU00000000 oder Hinweis auf Kleinunternehmerregelung]",
+      "registerLabel": "Firmenbuchnummer & -gericht",
+      "registerValue": "[Bitte ergänzen falls im Firmenbuch eingetragen: z. B. FN ... / Landesgericht Salzburg]",
+      "gisaLabel": "GISA-Zahl / Konzession",
+      "gisaValue": "[Bitte ergänzen: GISA-Zahl aus dem Gewerbeinformationssystem Austria]",
+      "authorityLabel": "Zuständige Gewerbebehörde",
+      "authorityValue": "Bezirkshauptmannschaft Zell am See, Stadtplatz 1, 5700 Zell am See, Österreich",
+      "chamberLabel": "Kammerzugehörigkeit",
+      "chamberValue": "Wirtschaftskammer Salzburg (WKS) – Fachgruppe für die Beförderungsgewerbe mit Personenkraftwagen",
+      "regulationsLabel": "Anwendbare Rechtsvorschriften",
+      "regulationsValue": "Gewerbeordnung 1994 (GewO), Gelegenheitsverkehrs-Gesetz 1996 (GelverkG), Salzburger Taxitarifverordnung (abrufbar unter ris.bka.gv.at)",
+      "disputeSectionTitle": "Verbraucherstreitbeilegung (§ 19 AStG)",
+      "disputeText": "Verbraucher haben die Möglichkeit, Beschwerden an eine anerkannte Verbraucherschlichtungsstelle zu richten, beispielsweise an die Schlichtungsstelle für Verbrauchergeschäfte (verbraucherschlichtung.at). Wir weisen darauf hin, dass wir nicht verpflichtet und grundsätzlich nicht bereit sind, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen. Unser Ziel ist es jedoch, etwaige Anliegen direkt und unkompliziert mit Ihnen zu klären.",
+      "liabilitySectionTitle": "Haftungsausschluss & Urheberrecht",
+      "liabilityText1": "Alle Inhalte dieser Website werden mit größter Sorgfalt erstellt und laufend aktualisiert. Dennoch übernehmen wir keine Gewähr für die Vollständigkeit, Richtigkeit und Aktualität der bereitgestellten Informationen, insbesondere bei Tarifänderungen oder externen Verkehrsbedingungen.",
+      "liabilityText2": "Trotz sorgfältiger inhaltlicher Kontrolle übernehmen wir keine Haftung für die Inhalte externer Links (z. B. Google Maps, WhatsApp). Für den Inhalt verlinkter Seiten sind ausschließlich deren Betreiber verantwortlich. Alle Texte, Grafiken, Logos und Fotografien auf dieser Website unterliegen dem österreichischen Urheberrecht."
+    },
+    "privacy": {
+      "metaTitle": "Datenschutzerklärung | First Class Drive Zell am See",
+      "metaDesc": "Informationen zur Verarbeitung personenbezogener Daten gemäß DSGVO und TKG 2021 bei First Class Drive Zell am See.",
+      "badge": "DSGVO & TKG 2021",
+      "title": "Datenschutzerklärung",
+      "subtitle": "Der Schutz Ihrer persönlichen Daten ist uns ein besonderes Anliegen. Wir verarbeiten Ihre Daten ausschließlich auf Grundlage der gesetzlichen Bestimmungen (DSGVO, DSG, TKG 2021).",
+      "s1Title": "1. Verantwortlicher",
+      "s1Text": "Verantwortlich für die Datenverarbeitung auf dieser Website ist:",
+      "s2Title": "2. Hosting, Server-Logfiles & Performance-Messung",
+      "s2Text1": "Beim Besuch unserer Website verarbeitet der Hosting-Anbieter (Vercel Inc., USA) technisch notwendige Verbindungsdaten in Server-Logfiles (IP-Adresse, Datum und Uhrzeit des Zugriffs, aufgerufene Seite, Browsertyp, Betriebssystem und Referrer-URL). Diese Verarbeitung ist zur Gewährleistung von Stabilität, Sicherheit und Abwehr von Angriffen erforderlich (Art. 6 Abs. 1 lit. f DSGVO). Für etwaige Datenübermittlungen in die USA stützt sich Vercel auf das EU-US Data Privacy Framework (DPF) sowie Standardvertragsklauseln.",
+      "s2Text2": "Sofern Sie in den Cookie-Einstellungen zugestimmt haben (Art. 6 Abs. 1 lit. a DSGVO), nutzen wir Vercel Speed Insights zur anonymisierten Messung der Ladegeschwindigkeit und technischen Performance unserer Website.",
+      "s3Title": "3. Buchungs-, Mietwagen- & Kontaktanfragen",
+      "s3Text1": "Wenn Sie über unsere Formulare (Fahrtanfrage, Mietwagenanfrage, Kontaktformular) oder per E-Mail/Telefon eine Anfrage stellen, verarbeiten wir Ihre angegebenen Daten (Name, E-Mail-Adresse, Telefonnummer, Abhol- und Zieladresse, Datum, Uhrzeit, Flugnummer, Personen-/Gepäckanzahl, gewünschtes Fahrzeug sowie sonstige Anmerkungen). Rechtsgrundlage ist die Durchführung vorvertraglicher Maßnahmen bzw. Vertragserfüllung (Art. 6 Abs. 1 lit. b DSGVO) sowie unser berechtigtes Interesse an einer effizienten Kundenkommunikation (Art. 6 Abs. 1 lit. f DSGVO).",
+      "s3Text2": "Ihre Anfragedaten werden in unserer Datenbank (PostgreSQL / Supabase) gespeichert und über unseren E-Mail-Dienstleister Resend (Resend Inc.) zur Auftragsbearbeitung an unsere Disposition sowie als Bestätigungskopie an Ihre E-Mail-Adresse übermittelt. Anfragen werden gelöscht, sobald sie für die Bearbeitung nicht mehr erforderlich sind, sofern keine gesetzlichen Aufbewahrungspflichten (z. B. 7 Jahre nach § 132 BAO für steuer- und unternehmensrechtliche Belege) entgegenstehen.",
+      "s4Title": "4. WhatsApp-Kommunikation",
+      "s4Text": "Sie haben die Möglichkeit, uns aktiv über WhatsApp-Links (wa.me) zu kontaktieren oder eine bereits vorausgefüllte Buchungsanfrage per WhatsApp zu senden. Anbieter ist WhatsApp Ireland Limited (Meta-Konzern). Erst wenn Sie den WhatsApp-Link anklicken, verlassen Sie unsere Website und übermitteln Daten an WhatsApp gemäß deren Datenschutzrichtlinie. Bei Nutzung der automatisierten Dispositionsbenachrichtigung werden Ihre Auftragsdaten intern an unsere Zentrale weitergeleitet (Art. 6 Abs. 1 lit. b und f DSGVO).",
+      "s5Title": "5. Adress-Autovervollständigung (Photon / OpenStreetMap)",
+      "s5Text": "In unseren Buchungsformularen nutzen wir zur komfortablen Eingabe von Abhol- und Zieladressen die Adresssuche von Photon (Komoot GmbH, Deutschland, auf Basis von OpenStreetMap-Daten) sowie ggf. Google Places, sofern aktiviert. Erst während Ihrer Eingabe in das Adressfeld wird der eingegebene Suchbegriff an den Dienst übermittelt, um passende Adressvorschläge anzuzeigen (Art. 6 Abs. 1 lit. f DSGVO).",
+      "s6Title": "6. Google Maps (Einwilligung erforderlich)",
+      "s6Text": "Auf der Kontaktseite binden wir eine interaktive Karte von Google Maps (Google Ireland Limited / Google LLC, USA) erst nach Ihrer ausdrücklichen Einwilligung über das Cookie-Banner bzw. den 2-Klick-Button ein (Art. 6 Abs. 1 lit. a DSGVO und § 165 Abs. 3 TKG 2021). Ohne Ihre Zustimmung findet keine Verbindung zu Google-Servern statt. Bei Aktivierung werden Ihre IP-Adresse und Nutzungsdaten an Google übertragen; eine Übermittlung in die USA erfolgt auf Basis des EU-US Data Privacy Framework bzw. von Standardvertragsklauseln. Sie können Ihre Einwilligung jederzeit über die Cookie-Einstellungen widerrufen.",
+      "s7Title": "7. Cookies & Lokale Speicherung",
+      "s7Text": "Wir unterscheiden zwischen technisch notwendigen Speicherungen (kein Banner-Opt-in erforderlich, § 165 Abs. 3 TKG 2021) und optionalen Diensten, die erst nach Ihrer Zustimmung aktiviert werden:",
+      "cookieTableHeaders": {
+        "name": "Bezeichnung",
+        "purpose": "Zweck",
+        "category": "Kategorie",
+        "duration": "Speicherdauer"
+      },
+      "cookieRows": [
+        {
+          "name": "NEXT_LOCALE",
+          "purpose": "Speichert die gewählte Website-Sprache (Deutsch, Englisch, Arabisch).",
+          "category": "Notwendig",
+          "duration": "Sitzung / 1 Jahr"
+        },
+        {
+          "name": "fcd_cookie_consent",
+          "purpose": "Speichert Ihre getroffene Datenschutz- und Cookie-Auswahl (Cookie & LocalStorage).",
+          "category": "Notwendig",
+          "duration": "180 Tage"
+        },
+        {
+          "name": "fcd_live_site_settings",
+          "purpose": "Lokaler Cache für aktuelle Kontakt- und Unternehmensinformationen (LocalStorage).",
+          "category": "Notwendig",
+          "duration": "Lokal bis Löschung"
+        },
+        {
+          "name": "fcd_admin_session",
+          "purpose": "Sicheres HttpOnly-Session-Cookie ausschließlich für autorisierte Administratoren im Bereich /admin.",
+          "category": "Notwendig (Admin)",
+          "duration": "Sitzung"
+        },
+        {
+          "name": "Google Maps Embed",
+          "purpose": "Anzeige der interaktiven Standortkarte nach aktiver Einwilligung.",
+          "category": "Externe Medien (Opt-in)",
+          "duration": "Bis Widerruf"
+        },
+        {
+          "name": "Vercel Speed Insights",
+          "purpose": "Anonyme Performance- und Ladezeitmessung nach aktiver Einwilligung.",
+          "category": "Analyse (Opt-in)",
+          "duration": "Bis Widerruf"
+        }
+      ],
+      "s8Title": "8. Ihre Rechte als betroffene Person",
+      "s8Text1": "Ihnen stehen nach der DSGVO grundsätzlich die Rechte auf Auskunft (Art. 15), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20), Widerruf erteilter Einwilligungen mit Wirkung für die Zukunft (Art. 7 Abs. 3) sowie Widerspruch (Art. 21) zu. Bitte wenden Sie sich hierzu jederzeit an unsere oben genannte E-Mail-Adresse.",
+      "s8Text2": "Wenn Sie der Ansicht sind, dass die Verarbeitung Ihrer Daten gegen das Datenschutzrecht verstößt, haben Sie das Recht, Beschwerde bei der zuständigen Aufsichtsbehörde einzulegen: Österreichische Datenschutzbehörde, Barichgasse 40–42, 1030 Wien, Österreich (dsb@dsb.gv.at, www.dsb.gv.at)."
+    },
+    "terms": {
+      "metaTitle": "Allgemeine Geschäftsbedingungen (AGB) | First Class Drive Zell am See",
+      "metaDesc": "Allgemeine Geschäftsbedingungen für Chauffeur-, Transfer-, Taxi- und Mietwagenleistungen von First Class Drive in Zell am See, Österreich.",
+      "badge": "Vertragsbedingungen",
+      "title": "Allgemeine Geschäftsbedingungen (AGB)",
+      "subtitle": "Gültig für VIP-Chauffeurfahrten, Flughafentransfers, Ausflugsfahrten, Fahrradtransporte, reguläre Taxifahrten sowie Fahrzeugvermietung auf Anfrage.",
+      "sections": [
+        {
+          "title": "1. Geltungsbereich & Vertragsschluss",
+          "body": "Diese Allgemeinen Geschäftsbedingungen gelten für sämtliche Beförderungs- und Serviceleistungen von First Class Drive, Zell am See, Österreich. Online-Anfragen über unsere Buchungs-, Mietwagen- oder Kontaktformulare sind zunächst unverbindliche Anfragen. Ein verbindlicher Vertrag kommt erst durch unsere ausdrückliche Bestätigung (per E-Mail, Telefon oder WhatsApp) bzw. bei spontanen Taxifahrten durch Fahrtantritt zustande."
+        },
+        {
+          "title": "2. Preise, Festpreise & Taxameter-Tarife",
+          "body": "Alle angegebenen Pauschalpreise gelten in Euro inklusive der gesetzlichen österreichischen Umsatzsteuer sowie österreichischer Autobahnmaut, sofern nicht ausdrücklich anders vereinbart. Pauschalpreise gelten standardmäßig für bis zu 4 Fahrgäste; für Gruppen von 5–8 Personen, Bergfahrten oder Sonderstrecken gelten die individuell bestätigten Tarife. Für reguläre Taxifahrten im Pflichtfahrgebiet gelten die amtlich geeichten Tarife gemäß Salzburger Taxitarifverordnung."
+        },
+        {
+          "title": "3. Flugüberwachung, Wartezeiten & Abholung",
+          "body": "Bei Flughafentransfers überwachen wir die angegebene Flugnummer und passen die Abholzeit bei Flugverspätungen im üblichen Rahmen kostenlos an. Bitte informieren Sie uns unverzüglich, falls sich Ihre Ankunft erheblich verzögert oder Sie Ihren Flug verpasst haben. Treffpunkt am Flughafen ist der vereinbarte Bereich in der Ankunftshalle."
+        },
+        {
+          "title": "4. Stornierung & Nichterscheinen (No-Show)",
+          "body": "Stornierungen oder Änderungen von gebuchten Transfers sind bis 24 Stunden vor der vereinbarten Abholzeit kostenlos möglich. Bei kurzfristigeren Stornierungen unter 24 Stunden oder bei Nichterscheinen am Abholort ohne rechtzeitige Mitteilung behalten wir uns vor, eine angemessene Ausfallgebühr bis zu 50 % (bei Nichterscheinen bis zu 100 %) des vereinbarten Fahrpreises zu verrechnen, sofern uns kein geringerer Schaden nachgewiesen wird. Hinweis zum Rücktrittsrecht: Für Personenbeförderungs- und Fahrzeugmietverträge zu einem bestimmten Termin besteht gemäß § 18 Abs. 1 Z 10 FAGG kein allgemeines gesetzliches Rücktrittsrecht."
+        },
+        {
+          "title": "5. Fahrgastpflichten, Gepäck, Sportausrüstung & Kindersitze",
+          "body": "Fahrgäste sind verpflichtet, den gesetzlichen Anschnallpflichten nachzukommen und den Anweisungen des Chauffeurs aus Sicherheitsgründen Folge zu leisten. Sondergepäck wie Ski, Snowboards, Fahrräder/E-Bikes sowie benötigte Kindersitze müssen bei der Anfrage angegeben werden, damit das passende Fahrzeug und Trägersystem bereitgestellt werden kann. Die Mitnahme gefährlicher Stoffe ist ausgeschlossen."
+        },
+        {
+          "title": "6. Fahrzeugvermietung (Mietwagen auf Anfrage)",
+          "body": "Mietwagenanfragen erfolgen ausschließlich auf Anfrage. Die Übergabe eines Mietfahrzeugs setzt einen gültigen Führerschein, ein gültiges Ausweisdokument, die Unterzeichnung eines gesonderten Mietvertrags sowie die Hinterlegung der vereinbarten Kaution voraus. Es gelten die im jeweiligen Mietvertrag festgelegten Versicherungs- und Selbstbehaltsbedingungen."
+        },
+        {
+          "title": "7. Haftung & Höhere Gewalt",
+          "body": "Wir haften für Schäden nur bei Vorsatz oder grober Fahrlässigkeit sowie bei Personenschäden nach den zwingenden gesetzlichen Bestimmungen (EKHG). Für Verspätungen oder Ausfälle infolge höherer Gewalt, extremer alpiner Witterungsverhältnisse, Straßensperren, Lawinengefahr oder unvorhersehbarer Verkehrsbehinderungen übernehmen wir keine Haftung."
+        },
+        {
+          "title": "8. Anwendbares Recht & Gerichtsstand",
+          "body": "Es gilt materielles österreichisches Recht unter Ausschluss des UN-Kaufrechts. Gegenüber Verbrauchern mit Wohnsitz in der EU bleiben zwingende Verbraucherschutzvorschriften ihres Wohnsitzstaates unberührt. Für Streitigkeiten mit Unternehmern ist das sachlich zuständige Gericht in Salzburg / Zell am See vereinbart."
+        }
+      ]
     }
   }
 }

@@ -2,6 +2,7 @@ import React from "react";
 import type { Metadata } from "next";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { AirportTransfersView } from "@/components/AirportTransfersView";
+import { SITE_URL } from "@/lib/settings";
 
 export async function generateMetadata({
   params,
@@ -36,7 +37,7 @@ export async function generateMetadata({
     openGraph: {
       title: titles[locale] || titles.de,
       description: descriptions[locale] || descriptions.de,
-      url: `https://firstclassdrive.at/${locale}/services/airport-transfers`,
+      url: `${SITE_URL}/${locale}/services/airport-transfers`,
       siteName: "First Class Drive",
       locale: locale === "ar" ? "ar_AE" : locale === "en" ? "en_US" : "de_AT",
       type: "website",
@@ -67,7 +68,7 @@ export default async function AirportTransfersPage({
     "@graph": [
       {
         "@type": "TaxiService",
-        "@id": `https://firstclassdrive.at/${locale}/services/airport-transfers#service`,
+        "@id": `${SITE_URL}/${locale}/services/airport-transfers#service`,
         "name": t("metaTitle"),
         "serviceType": "Airport Shuttle & VIP Chauffeur Transfer",
         "provider": {
@@ -93,7 +94,7 @@ export default async function AirportTransfersPage({
       },
       {
         "@type": "FAQPage",
-        "@id": `https://firstclassdrive.at/${locale}/services/airport-transfers#faq`,
+        "@id": `${SITE_URL}/${locale}/services/airport-transfers#faq`,
         "mainEntity": [
           {
             "@type": "Question",

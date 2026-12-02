@@ -26,6 +26,7 @@ import { WhatsAppIcon } from "./WhatsAppIcon";
 import { AddressAutocomplete } from "./AddressAutocomplete";
 import { useSiteSettings } from "@/lib/useSiteSettings";
 import { normalizeWhatsAppDigits } from "@/lib/settings";
+import { FormPrivacyConsent } from "./FormPrivacyConsent";
 
 interface BookingFormProps {
   initialPickup?: string;
@@ -36,11 +37,13 @@ interface BookingFormProps {
 export function BookingForm({ initialPickup = "", initialDropoff = "", onSuccess }: BookingFormProps) {
   const t = useTranslations("booking");
   const tCommon = useTranslations("common");
+  const tLegal = useTranslations("legal.formConsent");
   const locale = useLocale();
   const { settings } = useSiteSettings();
 
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [privacyAccepted, setPrivacyAccepted] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [confirmedData, setConfirmedData] = useState<{
     referenceId: string;
@@ -107,6 +110,10 @@ export function BookingForm({ initialPickup = "", initialDropoff = "", onSuccess
   const handleSubmit = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     if (!validateStep1() || !validateStep2()) {
+      return;
+    }
+    if (!privacyAccepted) {
+      setErrorMessage(tLegal("requiredError"));
       return;
     }
 
@@ -184,6 +191,7 @@ export function BookingForm({ initialPickup = "", initialDropoff = "", onSuccess
             type="button"
             onClick={() => {
               setConfirmedData(null);
+              setPrivacyAccepted(false);
               setStep(1);
             }}
             className="w-full flex items-center justify-center gap-2 py-3 sm:py-3.5 px-4 rounded-xl bg-graphite-elevated hover:bg-hairline text-platinum-mid hover:text-white text-xs sm:text-sm font-semibold border border-hairline transition-colors min-h-[46px] sm:min-h-[48px]"
@@ -624,6 +632,18 @@ export function BookingForm({ initialPickup = "", initialDropoff = "", onSuccess
                 </div>
               )}
             </div>
+
+            <FormPrivacyConsent
+              id="booking-privacy-consent"
+              checked={privacyAccepted}
+              onChange={(checked) => {
+                setPrivacyAccepted(checked);
+                if (checked && errorMessage === tLegal("requiredError")) {
+                  setErrorMessage(null);
+                }
+              }}
+              disabled={isSubmitting}
+            />
 
             {/* Back & Submit Navigation */}
             <div className="flex gap-3 pt-2">

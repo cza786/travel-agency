@@ -2,9 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAdminSession } from "@/app/admin/actions/auth";
 import {
   deleteInquiry,
+  getInquiryById,
   listAllInquiries,
   updateInquiryStatus,
 } from "@/lib/store";
+import {
+  notifyCustomerStatusChange,
+  type StatusNotificationResult,
+} from "@/lib/statusNotifications";
 
 const ALLOWED_STATUSES: Record<"booking" | "rental" | "message", readonly string[]> = {
   booking: ["pending", "confirmed", "completed", "cancelled"],
@@ -50,8 +55,23 @@ export async function PATCH(request: NextRequest) {
       return NextResponse.json({ error: "Invalid status value." }, { status: 400 });
     }
 
+    const existing = await getInquiryById(type, id);
+    if (!existing) {
+      return NextResponse.json({ error: "Record not found." }, { status: 404 });
+    }
+
     await updateInquiryStatus(type, id, status);
-    return NextResponse.json({ success: true });
+
+    let notification: StatusNotificationResult = { triggered: false, status };
+    if (existing.status !== status) {
+      try {
+        notification = await notifyCustomerStatusChange(type, existing, status);
+      } catch (notifyErr) {
+        console.error("Status notification error:", notifyErr);
+      }
+    }
+
+    return NextResponse.json({ success: true, notification });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Database error";
     console.error("PATCH /api/admin/bookings error:", err);
