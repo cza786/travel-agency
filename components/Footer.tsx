@@ -20,16 +20,16 @@ export function Footer() {
   return (
     <footer className="w-full bg-obsidian-soft border-t border-hairline pt-12 pb-16 text-platinum-mid safe-area-bottom">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-10 mb-12 items-start">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-10 mb-12 items-center sm:items-start text-center sm:text-start">
           {/* Column 1: Brand Logo */}
-          <div className="flex flex-col items-start">
+          <div className="flex flex-col items-center sm:items-start">
             <Link href="/" className="inline-block group py-1">
-              <Logo size="footer" className="origin-left transition-transform group-hover:scale-[1.02]" />
+              <Logo size="footer" className="origin-center sm:origin-left transition-transform group-hover:scale-[1.02]" />
             </Link>
           </div>
 
           {/* Column 2: Schnellzugriff (Quick Links) */}
-          <div className="flex flex-col gap-2.5">
+          <div className="flex flex-col items-center sm:items-start gap-2.5">
             <h4 className="text-xs sm:text-sm font-semibold tracking-wider text-white mb-1">
               {t("quickLinks")}
             </h4>
@@ -66,20 +66,20 @@ export function Footer() {
           </div>
 
           {/* Column 3: Kontakt */}
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col items-center sm:items-start gap-3">
             <h4 className="text-xs sm:text-sm font-semibold tracking-wider text-white mb-0.5">
               {t("contact")}
             </h4>
             <a
               href={normalizeTelHref(settings.phoneNumber)}
-              className="flex items-center gap-2.5 text-xs sm:text-sm text-silver-muted hover:text-[#DFBA73] transition-colors group"
+              className="flex items-center justify-center sm:justify-start gap-2.5 text-xs sm:text-sm text-silver-muted hover:text-[#DFBA73] transition-colors group"
             >
               <Phone className="w-4 h-4 text-silver-muted group-hover:text-[#DFBA73] shrink-0" strokeWidth={1.7} />
               <span>{settings.phoneNumber}</span>
             </a>
             <a
               href={`mailto:${settings.supportEmail}`}
-              className="flex items-center gap-2.5 text-xs sm:text-sm text-silver-muted hover:text-[#DFBA73] transition-colors group"
+              className="flex items-center justify-center sm:justify-start gap-2.5 text-xs sm:text-sm text-silver-muted hover:text-[#DFBA73] transition-colors group"
             >
               <Mail className="w-4 h-4 text-silver-muted group-hover:text-[#DFBA73] shrink-0" strokeWidth={1.7} />
               <span>{settings.supportEmail}</span>
@@ -87,7 +87,7 @@ export function Footer() {
           </div>
 
           {/* Column 4: Social Icons */}
-          <div className="flex items-center gap-3.5 sm:justify-end">
+          <div className="flex items-center justify-center sm:justify-end gap-3.5">
             {/* Instagram */}
             <a
               href="https://instagram.com"
@@ -132,7 +132,7 @@ export function Footer() {
         </div>
 
         {/* Bottom bar */}
-        <div className="pt-6 border-t border-hairline/60 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-silver-muted">
+        <div className="pt-6 border-t border-hairline/60 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-silver-muted text-center sm:text-start">
           <div>
             © {currentYear} {settings.companyName}. {t("rights")}
           </div>
