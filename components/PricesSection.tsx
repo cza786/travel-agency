@@ -25,6 +25,17 @@ import { DEFAULT_PRICES, type PricingEntry } from "@/lib/pricing";
 
 const DEFAULT_PRICE_MAP = new Map(DEFAULT_PRICES.map((p) => [p.id, p]));
 
+const FIXED_ROUTE_ORDER = [
+  "szg-zas",
+  "szg-saalbach",
+  "muc-zas",
+  "muc-saalbach",
+  "inn-zas",
+  "mil-zas",
+  "inl-zas",
+  "vie-zas",
+];
+
 const BUILTIN_ROUTE_META: Record<
   string,
   { fromKey: string; toKey: string; distanceKm: number; iconType: "plane" | "city" | "mountain" }
@@ -53,7 +64,14 @@ export function PricesSection() {
   const { openBooking } = useBookingModal();
   const { prices, getActiveByCategory } = useLivePricing();
 
-  const fixedRoutes = getActiveByCategory("fixed_route");
+  const fixedRoutes = [...getActiveByCategory("fixed_route")].sort((a, b) => {
+    const idxA = FIXED_ROUTE_ORDER.indexOf(a.id);
+    const idxB = FIXED_ROUTE_ORDER.indexOf(b.id);
+    if (idxA === -1 && idxB === -1) return 0;
+    if (idxA === -1) return 1;
+    if (idxB === -1) return -1;
+    return idxA - idxB;
+  });
   const kmRates = getActiveByCategory("km_rate");
   const taximeterRates = getActiveByCategory("taximeter");
 
@@ -211,7 +229,7 @@ export function PricesSection() {
           </div>
 
           <div
-            onClick={() => openBooking({ pickup: "Zell am See", dropoff: t("calculateTrip") })}
+            onClick={() => openBooking()}
             className="group relative rounded-2xl bg-graphite border border-hairline overflow-hidden cursor-pointer hover:border-[#DFBA73]/40 transition-all duration-300 hover:shadow-2xl shadow-sm"
           >
             <div className="flex items-stretch flex-col sm:flex-row">
@@ -766,9 +784,7 @@ export function PricesSection() {
               <div className="shrink-0 flex items-center justify-end xl:pl-6 pt-2 xl:pt-0">
                 <button
                   type="button"
-                  onClick={() =>
-                    openBooking({ pickup: t("saalbachOrZell"), dropoff: t("taximeterTripDropoff") })
-                  }
+                  onClick={() => openBooking()}
                   className="w-full sm:w-auto px-6 py-2.5 sm:py-3 rounded-full bg-obsidian-soft hover:bg-obsidian border border-[#DFBA73]/50 hover:border-[#DFBA73] text-white hover:text-[#DFBA73] font-bold text-xs sm:text-sm tracking-wide transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer group whitespace-nowrap"
                 >
                   <span>{t("bookYourRide")}</span>

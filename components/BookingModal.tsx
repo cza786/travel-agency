@@ -25,7 +25,7 @@ export function BookingModalProvider({ children }: { children: ReactNode }) {
   const [initialData, setInitialData] = useState<{ pickup?: string; dropoff?: string }>({});
 
   const openBooking = (data?: { pickup?: string; dropoff?: string }) => {
-    if (data) setInitialData(data);
+    setInitialData(data ?? {});
     setIsOpen(true);
   };
 
