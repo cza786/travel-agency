@@ -1,4 +1,27 @@
 {
+  "fleetGallery": {
+    "title": "Fleet gallery",
+    "subtitle": "A look inside our Mercedes-Benz and out on the road.",
+    "previous": "Previous photo",
+    "next": "Next photo",
+    "alpineRoad": "Alpine road",
+    "passengerSeats": "Leather passenger seats",
+    "victoria": "Outside Victoria Jungfrau",
+    "mountainStop": "Mountain stop",
+    "cockpit": "Driver’s cockpit",
+    "grandHotel": "Grand Hotel arrival",
+    "bikes": "Bicycle transfer stop",
+    "lakeside": "Lakeside stop",
+    "cabin": "Passenger cabin",
+    "hotelPickup": "Hotel pickup",
+    "mountainParking": "Parked in the Alps",
+    "city": "In town",
+    "valley": "Valley stop",
+    "clouds": "Under cloudy skies",
+    "mountainRoad": "Mountain roadside",
+    "rain": "In the rain",
+    "evening": "Evening arrival"
+  },
   "common": {
     "brand": "First Class Drive",
     "location": "Zell am See, Austria",

@@ -4,7 +4,7 @@ import { setRequestLocale, getTranslations } from "next-intl/server";
 import { LegalPageShell } from "@/components/LegalPageShell";
 import { OpenCookieSettingsButton } from "@/components/OpenCookieSettingsButton";
 import { getSiteSettings } from "@/lib/store";
-import { DEFAULT_SITE_SETTINGS, normalizeTelHref } from "@/lib/settings";
+import { DEFAULT_SITE_SETTINGS, getContactPhoneNumbers, normalizeTelHref } from "@/lib/settings";
 
 export async function generateMetadata({
   params,
@@ -75,14 +75,16 @@ export default async function PrivacyPolicyPage({
         <div className="rounded-xl bg-obsidian border border-hairline p-4 text-xs sm:text-sm text-platinum-mid space-y-1">
           <div className="font-bold text-white">{settings.companyName}</div>
           <div>{settings.location}</div>
-          <div>
-            <a
-              href={normalizeTelHref(settings.phoneNumber)}
-              className="hover:text-[#DFBA73] transition-colors"
-            >
-              {settings.phoneNumber}
-            </a>
-          </div>
+          {getContactPhoneNumbers(settings.phoneNumber).map((phoneNumber) => (
+            <div key={phoneNumber}>
+              <a
+                href={normalizeTelHref(phoneNumber)}
+                className="hover:text-[#DFBA73] transition-colors"
+              >
+                {phoneNumber}
+              </a>
+            </div>
+          ))}
           <div>
             <a
               href={`mailto:${settings.supportEmail}`}

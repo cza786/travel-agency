@@ -32,6 +32,14 @@ const SETTINGS_STORAGE_KEY = "fcd_live_site_settings";
 export const SETTINGS_SYNC_EVENT = "fcd_settings_updated";
 const SETTINGS_CHANNEL_NAME = "fcd_settings_channel";
 
+export const SECONDARY_PHONE_NUMBER = "+43 664 5270450";
+
+export function getContactPhoneNumbers(primaryPhoneNumber: string): string[] {
+  return normalizeTelHref(primaryPhoneNumber) === normalizeTelHref(SECONDARY_PHONE_NUMBER)
+    ? [primaryPhoneNumber]
+    : [primaryPhoneNumber, SECONDARY_PHONE_NUMBER];
+}
+
 export function normalizeTelHref(phone: string): string {
   const cleaned = phone.replace(/[^0-9+]/g, "");
   return `tel:${cleaned.startsWith("+") ? cleaned : `+${cleaned}`}`;

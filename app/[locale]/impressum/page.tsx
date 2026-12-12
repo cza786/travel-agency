@@ -4,7 +4,7 @@ import { setRequestLocale, getTranslations } from "next-intl/server";
 import { Building2, Scale, ShieldAlert, FileText } from "lucide-react";
 import { LegalPageShell } from "@/components/LegalPageShell";
 import { getSiteSettings } from "@/lib/store";
-import { DEFAULT_SITE_SETTINGS, SITE_URL, normalizeTelHref } from "@/lib/settings";
+import { DEFAULT_SITE_SETTINGS, SITE_URL, getContactPhoneNumbers, normalizeTelHref } from "@/lib/settings";
 
 export async function generateMetadata({
   params,
@@ -47,15 +47,15 @@ export default async function ImpressumPage({
     settings = DEFAULT_SITE_SETTINGS;
   }
 
-  const companyRows = [
+  const companyRows: { label: string; value: string; href?: string }[] = [
     { label: t("companyNameLabel"), value: settings.companyName },
     { label: t("legalFormLabel"), value: t("legalFormValue") },
     { label: t("addressLabel"), value: t("addressPlaceholder") },
-    {
+    ...getContactPhoneNumbers(settings.phoneNumber).map((phoneNumber) => ({
       label: t("phoneLabel"),
-      value: settings.phoneNumber,
-      href: normalizeTelHref(settings.phoneNumber),
-    },
+      value: phoneNumber,
+      href: normalizeTelHref(phoneNumber),
+    })),
     {
       label: t("emailLabel"),
       value: settings.supportEmail,
@@ -106,7 +106,7 @@ export default async function ImpressumPage({
         <dl className="divide-y divide-hairline/50">
           {companyRows.map((row) => (
             <div
-              key={row.label}
+              key={row.href ?? row.label}
               className="py-3.5 grid grid-cols-1 sm:grid-cols-3 gap-1.5 sm:gap-4 text-xs sm:text-sm"
             >
               <dt className="font-semibold text-silver-muted">{row.label}</dt>

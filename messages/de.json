@@ -1,4 +1,27 @@
 {
+  "fleetGallery": {
+    "title": "Fuhrpark-Galerie",
+    "subtitle": "Unser Mercedes-Benz von innen und unterwegs.",
+    "previous": "Vorheriges Foto",
+    "next": "Nächstes Foto",
+    "alpineRoad": "Auf der Alpenstraße",
+    "passengerSeats": "Ledersitze im Fahrgastraum",
+    "victoria": "Vor dem Victoria Jungfrau",
+    "mountainStop": "Halt in den Bergen",
+    "cockpit": "Fahrerplatz",
+    "grandHotel": "Ankunft am Grand Hotel",
+    "bikes": "Halt beim Fahrradtransfer",
+    "lakeside": "Halt am See",
+    "cabin": "Fahrgastraum",
+    "hotelPickup": "Abholung am Hotel",
+    "mountainParking": "Parkplatz in den Alpen",
+    "city": "In der Stadt",
+    "valley": "Halt im Tal",
+    "clouds": "Unter bewölktem Himmel",
+    "mountainRoad": "Am Rand der Bergstraße",
+    "rain": "Im Regen",
+    "evening": "Ankunft am Abend"
+  },
   "common": {
     "brand": "First Class Drive",
     "location": "Zell am See, Österreich",

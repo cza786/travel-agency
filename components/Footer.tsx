@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { Phone, Mail } from "lucide-react";
 import { Logo } from "./Logo";
 import { useSiteSettings } from "@/lib/useSiteSettings";
-import { normalizeTelHref } from "@/lib/settings";
+import { getContactPhoneNumbers, normalizeTelHref } from "@/lib/settings";
 import { useCookieConsent } from "./CookieConsent";
 
 export function Footer() {
@@ -70,13 +70,16 @@ export function Footer() {
             <h4 className="text-xs sm:text-sm font-semibold tracking-wider text-white mb-0.5">
               {t("contact")}
             </h4>
-            <a
-              href={normalizeTelHref(settings.phoneNumber)}
-              className="flex items-center justify-center sm:justify-start gap-2.5 text-xs sm:text-sm text-silver-muted hover:text-[#DFBA73] transition-colors group"
-            >
-              <Phone className="w-4 h-4 text-silver-muted group-hover:text-[#DFBA73] shrink-0" strokeWidth={1.7} />
-              <span>{settings.phoneNumber}</span>
-            </a>
+            {getContactPhoneNumbers(settings.phoneNumber).map((phoneNumber) => (
+              <a
+                key={phoneNumber}
+                href={normalizeTelHref(phoneNumber)}
+                className="flex items-center justify-center sm:justify-start gap-2.5 text-xs sm:text-sm text-silver-muted hover:text-[#DFBA73] transition-colors group"
+              >
+                <Phone className="w-4 h-4 text-silver-muted group-hover:text-[#DFBA73] shrink-0" strokeWidth={1.7} />
+                <span>{phoneNumber}</span>
+              </a>
+            ))}
             <a
               href={`mailto:${settings.supportEmail}`}
               className="flex items-center justify-center sm:justify-start gap-2.5 text-xs sm:text-sm text-silver-muted hover:text-[#DFBA73] transition-colors group"

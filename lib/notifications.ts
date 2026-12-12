@@ -1,6 +1,6 @@
 import { Resend } from "resend";
 import { getSiteSettings } from "@/lib/store";
-import { normalizeWhatsAppDigits } from "@/lib/settings";
+import { normalizeWhatsAppDigits, SECONDARY_PHONE_NUMBER } from "@/lib/settings";
 
 export const DISPATCH_WHATSAPP_PHONE = (
   process.env.WHATSAPP_NOTIFY_TO || "436602276300"
@@ -184,7 +184,7 @@ export async function sendCustomerEmail({
 async function deliverWhatsAppViaProvider(
   phoneDigits: string,
   message: string,
-  options: { allowCallMeBot: boolean }
+  options: { callMeBotKey?: string }
 ): Promise<{ sent: boolean; provider?: string; error?: string }> {
   // 1. Meta WhatsApp Cloud API
   const cloudToken = process.env.WHATSAPP_CLOUD_ACCESS_TOKEN;
@@ -300,8 +300,8 @@ async function deliverWhatsAppViaProvider(
   }
 
   // 4. CallMeBot API (dispatch phone only; API keys are bound to a single registered recipient)
-  const callMeBotKey = process.env.CALLMEBOT_API_KEY;
-  if (options.allowCallMeBot && callMeBotKey) {
+  const { callMeBotKey } = options;
+  if (callMeBotKey) {
     try {
       const url = `https://api.callmebot.com/whatsapp.php?phone=+${phoneDigits}&text=${encodeURIComponent(
         message
@@ -350,22 +350,55 @@ async function deliverWhatsAppViaProvider(
 }
 
 /**
- * Automatically sends a WhatsApp message to the configured dispatch WhatsApp number
- * using the configured server-side provider (Meta Cloud API, Twilio, CallMeBot, or custom webhook).
+ * Sends a dispatch WhatsApp message through the configured server-side provider.
  */
-export async function sendAutomaticWhatsApp(message: string): Promise<void> {
+export async function sendAutomaticWhatsApp(
+  message: string,
+  { includeSecondary = false }: { includeSecondary?: boolean } = {}
+): Promise<void> {
   const cfg = await resolveNotificationConfig();
   if (!cfg.whatsappEnabled) return;
 
-  const result = await deliverWhatsAppViaProvider(cfg.whatsappPhone, message, {
-    allowCallMeBot: true,
-  });
-
-  if (!result.sent && !result.provider) {
-    console.log(
-      `[WHATSAPP NOTICE] Target: +${cfg.whatsappPhone}. No automatic WhatsApp provider configured; click-to-chat wa.me URL returned to customer.`
-    );
+  const pingwaKey = process.env.PINGWA_API_KEY?.trim();
+  if (pingwaKey) {
+    try {
+      const response = await fetch("https://pingwa.dev/v1/notify", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${pingwaKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ text: message }),
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (!response.ok) {
+        console.warn(`[WHATSAPP NOTICE] Pingwa dispatch failed with HTTP ${response.status}.`);
+      }
+    } catch {
+      console.warn("[WHATSAPP NOTICE] Pingwa dispatch request failed.");
+    }
+    return;
   }
+
+  const recipients = [
+    { phone: cfg.whatsappPhone, callMeBotKey: process.env.CALLMEBOT_API_KEY },
+  ];
+  const secondaryPhone = normalizeInternationalWhatsAppDigits(SECONDARY_PHONE_NUMBER);
+  if (includeSecondary && secondaryPhone !== cfg.whatsappPhone) {
+    recipients.push({
+      phone: secondaryPhone,
+      callMeBotKey: process.env.CALLMEBOT_SECONDARY_API_KEY,
+    });
+  }
+
+  await Promise.all(recipients.map(async ({ phone, callMeBotKey }) => {
+    const result = await deliverWhatsAppViaProvider(phone, message, { callMeBotKey });
+    if (!result.sent) {
+      console.warn(
+        `[WHATSAPP NOTICE] Dispatch delivery to +${phone} failed: ${result.error || "no automatic provider configured for this recipient"}.`
+      );
+    }
+  }));
 }
 
 /**
@@ -387,9 +420,7 @@ export async function sendCustomerWhatsApp(
     return { sent: false, disabled: true, whatsappUrl };
   }
 
-  const result = await deliverWhatsAppViaProvider(digits, message, {
-    allowCallMeBot: false,
-  });
+  const result = await deliverWhatsAppViaProvider(digits, message, {});
 
   if (!result.sent && !result.provider) {
     console.log(

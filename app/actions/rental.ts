@@ -139,7 +139,7 @@ export async function submitRentalInquiry(formData: unknown): Promise<RentalResp
       customerCopyTo: data.email,
       customerCopySubject: `Ihre Mietwagenanfrage #${referenceId} – ${companyName} Zell am See`,
     }),
-    sendAutomaticWhatsApp(waMessage),
+    sendAutomaticWhatsApp(waMessage, { includeSecondary: true }),
   ]);
 
   return {

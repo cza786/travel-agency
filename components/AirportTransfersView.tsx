@@ -22,7 +22,7 @@ import { useBookingModal } from "./BookingModal";
 import { useLivePricing } from "@/lib/useLivePricing";
 import { DEFAULT_PRICES } from "@/lib/pricing";
 import { useSiteSettings } from "@/lib/useSiteSettings";
-import { normalizeTelHref } from "@/lib/settings";
+import { getContactPhoneNumbers, normalizeTelHref } from "@/lib/settings";
 
 const DEFAULT_AIRPORT_MAP = new Map(
   DEFAULT_PRICES.filter((p) => p.category === "airport_route").map((p) => [p.id, p])
@@ -486,22 +486,25 @@ export function AirportTransfersView() {
         <div className="rounded-2xl lg:rounded-full bg-graphite-elevated border border-hairline/90 p-4 sm:p-5 shadow-2xl flex flex-col lg:flex-row items-center justify-between gap-4">
           <div className="flex flex-wrap items-center justify-center lg:justify-start gap-6 sm:gap-8">
             {/* Phone */}
-            <a
-              href={normalizeTelHref(settings.phoneNumber)}
-              className="flex items-center gap-3 text-left rtl:text-right group"
-            >
-              <div className="w-9 h-9 rounded-full bg-obsidian-soft border border-hairline flex items-center justify-center group-hover:border-[#DFBA73] transition-colors">
-                <Phone className="w-4 h-4 text-[#DFBA73]" strokeWidth={1.8} />
-              </div>
-              <div>
-                <span className="block text-xs sm:text-sm font-bold text-white group-hover:text-[#DFBA73] transition-colors">
-                  {settings.phoneNumber}
-                </span>
-                <span className="block text-[11px] text-silver-muted">
-                  {t("contactBar.phoneLabel")}
-                </span>
-              </div>
-            </a>
+            {getContactPhoneNumbers(settings.phoneNumber).map((phoneNumber) => (
+              <a
+                key={phoneNumber}
+                href={normalizeTelHref(phoneNumber)}
+                className="flex items-center gap-3 text-left rtl:text-right group"
+              >
+                <div className="w-9 h-9 rounded-full bg-obsidian-soft border border-hairline flex items-center justify-center group-hover:border-[#DFBA73] transition-colors">
+                  <Phone className="w-4 h-4 text-[#DFBA73]" strokeWidth={1.8} />
+                </div>
+                <div>
+                  <span className="block text-xs sm:text-sm font-bold text-white group-hover:text-[#DFBA73] transition-colors">
+                    {phoneNumber}
+                  </span>
+                  <span className="block text-[11px] text-silver-muted">
+                    {t("contactBar.phoneLabel")}
+                  </span>
+                </div>
+              </a>
+            ))}
 
             {/* Email */}
             <a

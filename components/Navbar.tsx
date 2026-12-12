@@ -9,7 +9,7 @@ import { Logo } from "./Logo";
 import { LanguageSelector } from "./LanguageSelector";
 import { useBookingModal } from "./BookingModal";
 import { useSiteSettings } from "@/lib/useSiteSettings";
-import { normalizeTelHref, normalizeWhatsAppDigits } from "@/lib/settings";
+import { getContactPhoneNumbers, normalizeTelHref, normalizeWhatsAppDigits } from "@/lib/settings";
 
 export function Navbar() {
   const t = useTranslations("nav");
@@ -395,13 +395,16 @@ export function Navbar() {
 
             {/* Quick Contact & Dispatch Info */}
             <div className="pt-6 border-t border-hairline flex flex-col gap-3">
-              <a
-                href={normalizeTelHref(settings.phoneNumber)}
-                className="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-graphite border border-hairline text-platinum-light text-xs font-medium hover:border-platinum-dark transition-colors"
-              >
-                <Phone className="w-4 h-4 text-platinum-mid" strokeWidth={1.5} />
-                <span>{settings.phoneNumber} ({settings.openingHours})</span>
-              </a>
+              {getContactPhoneNumbers(settings.phoneNumber).map((phoneNumber) => (
+                <a
+                  key={phoneNumber}
+                  href={normalizeTelHref(phoneNumber)}
+                  className="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-graphite border border-hairline text-platinum-light text-xs font-medium hover:border-platinum-dark transition-colors"
+                >
+                  <Phone className="w-4 h-4 text-platinum-mid" strokeWidth={1.5} />
+                  <span>{phoneNumber} ({settings.openingHours})</span>
+                </a>
+              ))}
 
               <a
                 href={`https://wa.me/${normalizeWhatsAppDigits(settings.whatsappNumber || settings.phoneNumber)}`}

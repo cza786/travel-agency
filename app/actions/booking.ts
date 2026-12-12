@@ -159,7 +159,7 @@ export async function submitBookingInquiry(formData: unknown): Promise<BookingRe
       customerCopyTo: data.email,
       customerCopySubject: `Ihre Buchungsanfrage #${referenceId} – ${companyName} Zell am See`,
     }),
-    sendAutomaticWhatsApp(waMessage),
+    sendAutomaticWhatsApp(waMessage, { includeSecondary: true }),
   ]);
 
   return {
