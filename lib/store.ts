@@ -187,7 +187,7 @@ async function ensurePostgresSchema(): Promise<void> {
       await query(`
         CREATE TABLE IF NOT EXISTS public.site_settings (
           id TEXT PRIMARY KEY DEFAULT 'default',
-          company_name TEXT NOT NULL DEFAULT 'First Class Drive',
+          company_name TEXT NOT NULL DEFAULT 'Taxi Zell',
           support_email TEXT NOT NULL DEFAULT 'info@taxizell.at',
           phone_number TEXT NOT NULL DEFAULT '+43 660 2276300',
           whatsapp_number TEXT NOT NULL DEFAULT '436602276300',

@@ -12,14 +12,14 @@ export async function generateMetadata({
   const { locale } = await params;
 
   const titles: Record<string, string> = {
-    de: "VIP Chauffeur Taxi in Salzburg & Umgebung | First Class Drive",
-    en: "VIP Chauffeur Taxi in Salzburg & Surroundings | First Class Drive",
-    ar: "تاكسي VIP وسائق خاص في سالزبورغ وما حولها | فيرست كلاس درايف",
+    de: "VIP Chauffeur Taxi in Salzburg & Umgebung | Taxi Zell",
+    en: "VIP Chauffeur Taxi in Salzburg & Surroundings | Taxi Zell",
+    ar: "تاكسي VIP وسائق خاص في سالزبورغ وما حولها | Taxi Zell",
   };
 
   const descriptions: Record<string, string> = {
-    de: "Ihr exklusiver Chauffeur- und Taxiservice in Salzburg: Stadtfahrten & VIP Rides, Restaurant-Transfers und Ski-Transfers mit First Class Drive.",
-    en: "Your exclusive private chauffeur and taxi service in Salzburg: city rides, fine dining restaurant transfers, and alpine ski transfers with First Class Drive.",
+    de: "Ihr exklusiver Chauffeur- und Taxiservice in Salzburg: Stadtfahrten & VIP Rides, Restaurant-Transfers und Ski-Transfers mit Taxi Zell.",
+    en: "Your exclusive private chauffeur and taxi service in Salzburg: city rides, fine dining restaurant transfers, and alpine ski transfers with Taxi Zell.",
     ar: "خدمة سائقين خاصة وتاكسي VIP في سالزبورغ: جولات داخل المدينة، توصيل المطاعم الراقية، ونقل منتجعات التزلج بأعلى مستويات الرفاهية.",
   };
 
@@ -38,7 +38,7 @@ export async function generateMetadata({
       title: titles[locale] || titles.de,
       description: descriptions[locale] || descriptions.de,
       url: `${SITE_URL}/${locale}/services/vip-chauffeur-taxi`,
-      siteName: "First Class Drive",
+      siteName: "Taxi Zell",
       locale: locale === "ar" ? "ar_AE" : locale === "en" ? "en_US" : "de_AT",
       type: "website",
       images: [
@@ -46,7 +46,7 @@ export async function generateMetadata({
           url: "/images/vip-taxi/salzburg-van-scene-2x.jpg",
           width: 1240,
           height: 540,
-          alt: "First Class Drive VIP Chauffeur Taxi Salzburg",
+          alt: "Taxi Zell VIP Chauffeur Taxi Salzburg",
         },
       ],
     },
@@ -73,7 +73,7 @@ export default async function VipChauffeurTaxiPage({
         "serviceType": "VIP Chauffeur & Executive Taxi Service",
         "provider": {
           "@type": "LocalBusiness",
-          "name": "First Class Drive",
+          "name": "Taxi Zell",
           "telephone": "+43 660 2276300",
           "email": "info@taxizell.at",
           "address": {

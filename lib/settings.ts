@@ -16,7 +16,7 @@ export interface SiteSettings {
 }
 
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
-  companyName: "First Class Drive",
+  companyName: "Taxi Zell",
   supportEmail: "info@taxizell.at",
   phoneNumber: "+43 660 2276300",
   whatsappNumber: "436602276300",

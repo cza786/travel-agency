@@ -108,7 +108,7 @@ export function VipChauffeurTaxiView() {
         <div className="absolute inset-0 pointer-events-none select-none">
           <Image
             src="/images/clean-taxi.jpg"
-            alt="First Class Drive VIP Chauffeur Taxi"
+            alt="Taxi Zell VIP Chauffeur Taxi"
             fill
             priority
             quality={95}
@@ -335,7 +335,7 @@ export function VipChauffeurTaxiView() {
         </form>
       </section>
 
-      {/* 3. WHY FIRST CLASS DRIVE SECTION */}
+      {/* 3. WHY TAXI ZELL SECTION */}
       <section className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="p-6 sm:p-8 md:p-10 rounded-3xl bg-graphite border border-hairline shadow-2xl space-y-6">
           <div className="space-y-2">

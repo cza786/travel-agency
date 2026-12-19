@@ -12,9 +12,9 @@ export async function generateMetadata({
   const { locale } = await params;
 
   const titles: Record<string, string> = {
-    de: "Panoramafahrten & Ausflüge in Österreich | First Class Drive",
-    en: "Panoramic Excursions & Day Tours in Austria | First Class Drive",
-    ar: "جولات بانورامية ورحلات سياحية في النمسا | فيرست كلاس درايف",
+    de: "Panoramafahrten & Ausflüge in Österreich | Taxi Zell",
+    en: "Panoramic Excursions & Day Tours in Austria | Taxi Zell",
+    ar: "جولات بانورامية ورحلات سياحية في النمسا | Taxi Zell",
   };
 
   const descriptions: Record<string, string> = {
@@ -38,7 +38,7 @@ export async function generateMetadata({
       title: titles[locale] || titles.de,
       description: descriptions[locale] || descriptions.de,
       url: `${SITE_URL}/${locale}/services/panoramic-excursions`,
-      siteName: "First Class Drive",
+      siteName: "Taxi Zell",
       locale: locale === "ar" ? "ar_AE" : locale === "en" ? "en_US" : "de_AT",
       type: "website",
       images: [
@@ -46,7 +46,7 @@ export async function generateMetadata({
           url: "/images/excursions/hero-collage-2x.jpg",
           width: 1430,
           height: 320,
-          alt: "First Class Drive Panoramic Excursions Großglockner Hallstatt Krimml",
+          alt: "Taxi Zell Panoramic Excursions Großglockner Hallstatt Krimml",
         },
       ],
     },
@@ -74,7 +74,7 @@ export default async function PanoramicExcursionsPage({
         "touristType": ["Sightseeing", "Nature", "Luxury Travel"],
         "provider": {
           "@type": "TravelAgency",
-          "name": "First Class Drive",
+          "name": "Taxi Zell",
           "telephone": "+43 660 2276300",
           "email": "info@taxizell.at",
           "address": {

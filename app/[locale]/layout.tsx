@@ -31,9 +31,9 @@ export async function generateMetadata({
   const { locale } = await params;
 
   const titles: Record<string, string> = {
-    de: "First Class Drive | VIP Chauffeur & Transfers Zell am See",
-    en: "First Class Drive | VIP Chauffeur & Airport Transfers Zell am See",
-    ar: "فيرست كلاس درايف | خدمة سائقين ونقل VIP زيلامسي وكابرون",
+    de: "Taxi Zell | VIP Chauffeur & Transfers Zell am See",
+    en: "Taxi Zell | VIP Chauffeur & Airport Transfers Zell am See",
+    ar: "Taxi Zell | خدمة سائقين ونقل VIP زيلامسي وكابرون",
   };
 
   const descriptions: Record<string, string> = {
@@ -58,12 +58,12 @@ export async function generateMetadata({
       title: titles[locale] || titles.de,
       description: descriptions[locale] || descriptions.de,
       url: `${SITE_URL}/${locale}`,
-      siteName: "First Class Drive",
+      siteName: "Taxi Zell",
       locale: locale === "ar" ? "ar_AE" : locale === "en" ? "en_US" : "de_AT",
       type: "website",
     },
     icons: {
-      icon: "/images/logo.svg",
+      icon: "/images/Cars/Taxi_Zell_Logo.png",
     },
   };
 }

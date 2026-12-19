@@ -47,7 +47,7 @@ export default function AdminLoginPage() {
       <div className="relative hidden lg:flex lg:w-1/2 min-h-screen overflow-hidden items-center justify-center bg-black">
         <Image
           src="/images/about-hero-van.jpg"
-          alt="First Class Drive Executive Fleet"
+          alt="Taxi Zell Executive Fleet"
           fill
           priority
           sizes="50vw"
@@ -161,7 +161,7 @@ export default function AdminLoginPage() {
         </div>
 
         <div className="text-center text-xs text-gray-500 py-4">
-          © {new Date().getFullYear()} First Class Drive. All rights reserved.
+          © {new Date().getFullYear()} Taxi Zell. All rights reserved.
         </div>
       </div>
 

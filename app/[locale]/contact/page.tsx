@@ -22,7 +22,7 @@ export default async function ContactPage({
         <div className="absolute inset-0 z-0 select-none pointer-events-none">
           <Image
             src="/images/contact-hero-ultra.jpg"
-            alt="First Class Drive Zell am See"
+            alt="Taxi Zell – Zell am See"
             fill
             priority
             quality={95}

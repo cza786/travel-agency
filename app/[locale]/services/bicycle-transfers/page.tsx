@@ -12,9 +12,9 @@ export async function generateMetadata({
   const { locale } = await params;
 
   const titles: Record<string, string> = {
-    de: "Fahrrad- & Biketransfer Zell am See, Tauernradweg, Alpen | First Class Drive",
-    en: "Bicycle & E-Bike Transfers Zell am See, Tauern Cycle Path, Alps | First Class Drive",
-    ar: "نقل الدراجات الهوائية والكهربائية زيلامسي، طريق تاورن، جبال الألب | فيرست كلاس درايف",
+    de: "Fahrrad- & Biketransfer Zell am See, Tauernradweg, Alpen | Taxi Zell",
+    en: "Bicycle & E-Bike Transfers Zell am See, Tauern Cycle Path, Alps | Taxi Zell",
+    ar: "نقل الدراجات الهوائية والكهربائية زيلامسي، طريق تاورن، جبال الألب | Taxi Zell",
   };
 
   const descriptions: Record<string, string> = {
@@ -38,7 +38,7 @@ export async function generateMetadata({
       title: titles[locale] || titles.de,
       description: descriptions[locale] || descriptions.de,
       url: `${SITE_URL}/${locale}/services/bicycle-transfers`,
-      siteName: "First Class Drive",
+      siteName: "Taxi Zell",
       locale: locale === "ar" ? "ar_AE" : locale === "en" ? "en_US" : "de_AT",
       type: "website",
       images: [
@@ -46,7 +46,7 @@ export async function generateMetadata({
           url: "/images/clean-bikes.jpg",
           width: 1200,
           height: 630,
-          alt: "First Class Drive Bicycle & E-Bike Transfers",
+          alt: "Taxi Zell Bicycle & E-Bike Transfers",
         },
       ],
     },
@@ -73,7 +73,7 @@ export default async function BicycleTransfersPage({
         "serviceType": "Bicycle & E-Bike Shuttle Transfer",
         "provider": {
           "@type": "LocalBusiness",
-          "name": "First Class Drive",
+          "name": "Taxi Zell",
           "telephone": "+43 660 2276300",
           "email": "info@taxizell.at",
           "address": {

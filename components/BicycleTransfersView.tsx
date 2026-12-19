@@ -106,7 +106,7 @@ export function BicycleTransfersView() {
         <div className="absolute inset-0 pointer-events-none select-none">
           <Image
             src="/images/clean-bikes.jpg"
-            alt="First Class Drive Bicycle & E-Bike Transfers"
+            alt="Taxi Zell Bicycle & E-Bike Transfers"
             fill
             priority
             quality={95}
@@ -328,7 +328,7 @@ export function BicycleTransfersView() {
         </form>
       </section>
 
-      {/* 5. WHY FIRST CLASS DRIVE SECTION */}
+      {/* 5. WHY TAXI ZELL SECTION */}
       <section className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="p-6 sm:p-8 md:p-10 rounded-3xl bg-graphite border border-hairline shadow-2xl space-y-6">
           <div className="space-y-2">

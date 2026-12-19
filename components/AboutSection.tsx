@@ -132,7 +132,7 @@ export function AboutSection() {
         <div className="absolute inset-0 z-0 select-none pointer-events-none">
           <Image
             src="/images/about-hero-van.jpg"
-            alt="First Class Drive Mercedes-Benz V-Class VIP"
+            alt="Taxi Zell Mercedes-Benz V-Class VIP"
             fill
             priority
             sizes="100vw"
@@ -240,7 +240,7 @@ export function AboutSection() {
         <div className="absolute right-0 rtl:right-auto rtl:left-0 top-0 bottom-0 w-1/2 sm:w-5/12 lg:w-4/12 z-0 pointer-events-none overflow-hidden">
           <Image
             src="/images/about-chauffeur-team.jpg"
-            alt="First Class Drive Team Chauffeur"
+            alt="Taxi Zell Team Chauffeur"
             fill
             sizes="(max-width: 768px) 50vw, 35vw"
             className="object-cover object-center"

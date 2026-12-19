@@ -12,9 +12,9 @@ export async function generateMetadata({
   const { locale } = await params;
 
   const titles: Record<string, string> = {
-    de: "Mietwagen & Exklusive Fahrzeugvermietung | First Class Drive Zell am See",
-    en: "Car Rental & Exclusive Vehicle Hire | First Class Drive Zell am See",
-    ar: "تأجير السيارات والمركبات الفاخرة | فيرست كلاس درايف زيلامسي",
+    de: "Mietwagen & Exklusive Fahrzeugvermietung | Taxi Zell – Zell am See",
+    en: "Car Rental & Exclusive Vehicle Hire | Taxi Zell – Zell am See",
+    ar: "تأجير السيارات والمركبات الفاخرة | Taxi Zell زيلامسي",
   };
 
   const descriptions: Record<string, string> = {
@@ -38,7 +38,7 @@ export async function generateMetadata({
       title: titles[locale] || titles.de,
       description: descriptions[locale] || descriptions.de,
       url: `${SITE_URL}/${locale}/services/car-rental`,
-      siteName: "First Class Drive",
+      siteName: "Taxi Zell",
       locale: locale === "ar" ? "ar_AE" : locale === "en" ? "en_US" : "de_AT",
       type: "website",
       images: [
@@ -46,7 +46,7 @@ export async function generateMetadata({
           url: "/images/car-rental/rental-banner-desktop.jpg",
           width: 1200,
           height: 450,
-          alt: "First Class Drive Mietwagen & Fahrzeugvermietung",
+          alt: "Taxi Zell Mietwagen & Fahrzeugvermietung",
         },
       ],
     },
@@ -73,7 +73,7 @@ export default async function CarRentalPage({
         "description": t("metaDesc"),
         "provider": {
           "@type": "LocalBusiness",
-          "name": "First Class Drive",
+          "name": "Taxi Zell",
           "telephone": "+43 660 2276300",
           "email": "info@taxizell.at",
           "address": {

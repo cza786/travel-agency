@@ -23,7 +23,7 @@
     "evening": "Evening arrival"
   },
   "common": {
-    "brand": "First Class Drive",
+    "brand": "Taxi Zell",
     "location": "Zell am See, Austria",
     "tagline": "Your Journey. Our Excellence.",
     "subtagline": "Premium chauffeur service in Zell am See – reliable, comfortable, and flexible.",
@@ -74,7 +74,7 @@
   "services": {
     "sectionTitle": "Our Services",
     "sectionSubtitle": "First-class bespoke chauffeur and transfer services in Salzburg province and across Europe.",
-    "qualityTitle": "The First Class Drive Quality Standard",
+    "qualityTitle": "The Taxi Zell Quality Standard",
     "flightMonitoring": "Flight Monitoring",
     "flightMonitoringDesc": "Complimentary schedule adjustment for flight or train delays.",
     "meetGreet": "Meet & Greet",
@@ -247,7 +247,7 @@
     "luggageLabel": "Luggage",
     "referenceIdLabel": "Booking Reference / ID",
     "orViaWhatsApp": "Or inquire directly via WhatsApp",
-    "whatsAppPrefill": "Hello First Class Drive, I would like to inquire about a VIP transfer: From {pickup} to {dropoff} on {date} at {time}. Passengers: {passengers}. Name: {name}.",
+    "whatsAppPrefill": "Hello Taxi Zell, I would like to inquire about a VIP transfer: From {pickup} to {dropoff} on {date} at {time}. Passengers: {passengers}. Name: {name}.",
     "notes": "Notes / Special Requests / Comments",
     "notesPlaceholder": "Please provide details regarding luggage, special gear (e.g. skis, bikes), or requested child seats.",
     "submit": "SEND INQUIRY",
@@ -259,17 +259,17 @@
     "validationError": "Please fill in all required fields correctly."
   },
   "about": {
-    "title": "About First Class Drive",
+    "title": "About Taxi Zell",
     "subtitle": "Your premier chauffeur service in the heart of the Austrian Alps.",
     "pageSubtitle": "Your exclusive partner for premium mobility, VIP chauffeur services, and alpine transfers based in Zell am See – Kaprun.",
     "badge": "ABOUT US",
-    "heroTitlePart1": "First Class Drive",
+    "heroTitlePart1": "Taxi Zell",
     "heroTitlePart2": "– more than just a",
     "heroTitlePart3": "chauffeur service",
     "heroSubtitle": "Your reliable partner for comfortable, safe and exclusive rides in Zell am See and beyond.",
     "storyBadge": "Our Story",
     "storyTitle": "With passion for your mobility",
-    "storyText": "First Class Drive was founded with the aim of offering you a first-class chauffeur service in Zell am See and the surrounding area. Our mission is to make every journey a special experience – with the highest level of comfort, punctuality, and personalized service.",
+    "storyText": "Taxi Zell was founded with the aim of offering you a first-class chauffeur service in Zell am See and the surrounding area. Our mission is to make every journey a special experience – with the highest level of comfort, punctuality, and personalized service.",
     "value1Title": "Premium Service",
     "value2Title": "Maximum Safety",
     "value3Title": "24/7 Availability",
@@ -281,7 +281,7 @@
     "ctaBannerTitle": "We are here for you",
     "ctaBannerSubtitle": "For questions or special requests – feel free to contact us!",
     "ctaBannerButton": "Inquire Now",
-    "story1": "First Class Drive stands for uncompromising reliability, superior comfort, and total discretion. Rooted in the picturesque Alpine region of Zell am See – Kaprun, we combine authentic Austrian hospitality with the highest standards of automotive luxury.",
+    "story1": "Taxi Zell stands for uncompromising reliability, superior comfort, and total discretion. Rooted in the picturesque Alpine region of Zell am See – Kaprun, we combine authentic Austrian hospitality with the highest standards of automotive luxury.",
     "story2": "Whether arriving for the winter ski season, attending executive meetings in Salzburg or Munich, or exploring the alpine peaks of the Grossglockner with your family: our chauffeurs ensure a relaxing, safe, and seamless journey in all weather conditions.",
     "fleetTitle": "Our Luxury Fleet",
     "fleetSubtitle": "Modern Mercedes-Benz all-wheel-drive (4MATIC) fleet engineered for winter security.",
@@ -358,7 +358,7 @@
     "whatsAppService": "WhatsApp Chauffeur Service"
   },
   "airportPage": {
-    "metaTitle": "Airport Transfer Salzburg, Munich, Vienna, Innsbruck | First Class Drive",
+    "metaTitle": "Airport Transfer Salzburg, Munich, Vienna, Innsbruck | Taxi Zell",
     "metaDesc": "VIP chauffeur service & private airport transfers from Salzburg (SZG), Munich (MUC), Vienna (VIE) & Innsbruck to Zell am See, Kaprun and the Austrian Alps. 24/7, fixed rates & Meet and Greet.",
     "badge": "Airport Transfers",
     "heroTitleLine1": "Your Airport Transfer.",
@@ -437,12 +437,12 @@
     }
   },
   "excursionsPage": {
-    "metaTitle": "Panoramic Excursions & Day Tours in Austria | First Class Drive",
+    "metaTitle": "Panoramic Excursions & Day Tours in Austria | Taxi Zell",
     "metaDesc": "Discover the finest panoramic tours from Zell am See, Kaprun & Salzburg: Grossglockner High Alpine Road, Krimml Waterfalls & Hallstatt with private VIP chauffeur.",
     "badge": "Panoramic Excursions",
     "heroTitleLine1": "The Most Beautiful",
     "heroTitleLine2": "Panoramic Tours",
-    "heroSubtitle": "Experience the breathtaking nature of Austria with First Class Drive – stylish, comfortable, and unforgettable.",
+    "heroSubtitle": "Experience the breathtaking nature of Austria with Taxi Zell – stylish, comfortable, and unforgettable.",
     "usps": {
       "comfort": "Luxury Travel Comfort",
       "guided": "Guided Day Tours",
@@ -494,13 +494,13 @@
     },
     "ctaSection": {
       "title": "Request Your Panoramic Tour Today",
-      "desc": "Plan your private day excursion with First Class Drive. Contact us for a non-binding personalized offer and experience Austria in the utmost comfort.",
+      "desc": "Plan your private day excursion with Taxi Zell. Contact us for a non-binding personalized offer and experience Austria in the utmost comfort.",
       "btn": "Request Excursion"
     }
   },
   "vipTaxiPage": {
-    "metaTitle": "VIP Chauffeur Taxi in Salzburg & Surroundings | First Class Drive",
-    "metaDesc": "Your exclusive private chauffeur and taxi service in Salzburg: city rides, fine dining restaurant transfers, and alpine ski transfers with First Class Drive.",
+    "metaTitle": "VIP Chauffeur Taxi in Salzburg & Surroundings | Taxi Zell",
+    "metaDesc": "Your exclusive private chauffeur and taxi service in Salzburg: city rides, fine dining restaurant transfers, and alpine ski transfers with Taxi Zell.",
     "badge": "VIP Chauffeur Taxi",
     "heroTitleLine1": "Your VIP Chauffeur Taxi",
     "heroTitleLine2": "in Salzburg & Surroundings",
@@ -550,7 +550,7 @@
       }
     },
     "whyUs": {
-      "title": "Why First Class Drive?",
+      "title": "Why Taxi Zell?",
       "subtitle": "Your exclusive chauffeur and taxi service in Salzburg tailored to the highest standards.",
       "p1": "Premium chauffeur service with personalized comfort",
       "p2": "Reliable and punctual pickups around the clock",
@@ -560,7 +560,7 @@
     },
     "cta": {
       "title": "Book Your VIP Chauffeur Taxi",
-      "desc": "Whether local VIP ride, restaurant transfer, or ski shuttle – First Class Drive offers a stylish mobility experience. Inquire for your tailored ride today.",
+      "desc": "Whether local VIP ride, restaurant transfer, or ski shuttle – Taxi Zell offers a stylish mobility experience. Inquire for your tailored ride today.",
       "btn": "Inquire Custom Ride"
     },
     "signature": {
@@ -573,7 +573,7 @@
     }
   },
   "bikePage": {
-    "metaTitle": "Bicycle & E-Bike Transfers Zell am See, Tauern Cycle Path, Alps | First Class Drive",
+    "metaTitle": "Bicycle & E-Bike Transfers Zell am See, Tauern Cycle Path, Alps | Taxi Zell",
     "metaDesc": "First-class bicycle & e-bike shuttle service in Salzburg & the Austrian Alps: Tauern cycle path return service, Grossglockner bike challenge, Leogang & Saalbach bikeparks. Secure transport for up to 8 bikes.",
     "badge": "Bicycle & E-Bike Shuttle",
     "heroTitleLine1": "Bicycle & E-Bike Transfers",
@@ -620,7 +620,7 @@
       }
     },
     "whyUs": {
-      "title": "Why Bike Transport with First Class Drive?",
+      "title": "Why Bike Transport with Taxi Zell?",
       "subtitle": "Uncompromising care for high-end bicycles, e-bikes, and carbon road bikes.",
       "p1": "Professional Thule and trailer systems – gentle frame fixation with zero scratches",
       "p2": "Fully compatible with heavy e-bikes and safe battery transport",
@@ -630,7 +630,7 @@
     },
     "cta": {
       "title": "Planning your bike or e-bike tour?",
-      "desc": "Whether an individual stage return, luggage transfer, or bikepark shuttle – First Class Drive delivers you and your gear safely and relaxed.",
+      "desc": "Whether an individual stage return, luggage transfer, or bikepark shuttle – Taxi Zell delivers you and your gear safely and relaxed.",
       "btn": "Request bike transfer now"
     },
     "signature": {
@@ -643,7 +643,7 @@
     }
   },
   "carRentalPage": {
-    "metaTitle": "Car Rental & Exclusive Vehicle Hire | First Class Drive Zell am See",
+    "metaTitle": "Car Rental & Exclusive Vehicle Hire | Taxi Zell – Zell am See",
     "metaDesc": "Car rental & exclusive vehicle hire in Zell am See & Salzburg. Rent premium vehicles and Mercedes-Benz V-Class flexibly – with or without chauffeur.",
     "locationBadge": "Zell am See, Austria",
     "requestBadge": "NUR AUF ANFRAGE / UPON REQUEST ONLY",
@@ -736,8 +736,8 @@
       "requiredError": "Please confirm that you have read the Privacy Policy to continue."
     },
     "imprint": {
-      "metaTitle": "Imprint (Impressum) | First Class Drive Zell am See",
-      "metaDesc": "Statutory corporate disclosures and legal imprint for First Class Drive pursuant to Austrian law (§ 5 ECG, § 14 UGB, § 63 GewO, § 24 MedienG).",
+      "metaTitle": "Imprint (Impressum) | Taxi Zell – Zell am See",
+      "metaDesc": "Statutory corporate disclosures and legal imprint for Taxi Zell pursuant to Austrian law (§ 5 ECG, § 14 UGB, § 63 GewO, § 24 MedienG).",
       "badge": "Legal Disclosures",
       "title": "Imprint",
       "subtitle": "Mandatory statutory information pursuant to § 5 Austrian E-Commerce Act (ECG), § 14 Austrian Commercial Code (UGB), § 63 Trade Regulation Act (GewO), and § 25 Media Act (MedienG).",
@@ -772,8 +772,8 @@
       "liabilityText2": "Despite careful content control, we assume no liability for external links (e.g., Google Maps, WhatsApp). The respective operators are solely responsible for the content of linked pages. All texts, graphics, logos, and photographs on this website are protected by Austrian copyright law."
     },
     "privacy": {
-      "metaTitle": "Privacy Policy | First Class Drive Zell am See",
-      "metaDesc": "Information on how First Class Drive Zell am See processes personal data in compliance with GDPR and Austrian TKG 2021.",
+      "metaTitle": "Privacy Policy | Taxi Zell – Zell am See",
+      "metaDesc": "Information on how Taxi Zell – Zell am See processes personal data in compliance with GDPR and Austrian TKG 2021.",
       "badge": "GDPR & TKG 2021",
       "title": "Privacy Policy",
       "subtitle": "Protecting your personal data is of utmost importance to us. We process your data exclusively on the basis of applicable statutory provisions (GDPR, Austrian DSG, TKG 2021).",
@@ -842,15 +842,15 @@
       "s8Text2": "If you believe that the processing of your personal data violates data protection law, you have the right to lodge a complaint with the competent supervisory authority: Austrian Data Protection Authority (Österreichische Datenschutzbehörde), Barichgasse 40–42, 1030 Vienna, Austria (dsb@dsb.gv.at, www.dsb.gv.at)."
     },
     "terms": {
-      "metaTitle": "Terms & Conditions | First Class Drive Zell am See",
-      "metaDesc": "General Terms and Conditions for VIP chauffeur services, airport transfers, taxi rides, and car rentals by First Class Drive in Zell am See, Austria.",
+      "metaTitle": "Terms & Conditions | Taxi Zell – Zell am See",
+      "metaDesc": "General Terms and Conditions for VIP chauffeur services, airport transfers, taxi rides, and car rentals by Taxi Zell in Zell am See, Austria.",
       "badge": "Terms of Service",
       "title": "General Terms & Conditions",
       "subtitle": "Applicable to VIP chauffeur services, airport transfers, panoramic excursions, bicycle transfers, regular taxi rides, and vehicle rentals upon request.",
       "sections": [
         {
           "title": "1. Scope & Conclusion of Contract",
-          "body": "These General Terms and Conditions govern all transportation and mobility services provided by First Class Drive, Zell am See, Austria. Inquiries submitted via our online booking, car rental, or contact forms constitute non-binding requests. A binding contract is concluded only upon our explicit confirmation (by email, telephone, or WhatsApp) or, for spontaneous taxi rides, upon boarding the vehicle."
+          "body": "These General Terms and Conditions govern all transportation and mobility services provided by Taxi Zell, Zell am See, Austria. Inquiries submitted via our online booking, car rental, or contact forms constitute non-binding requests. A binding contract is concluded only upon our explicit confirmation (by email, telephone, or WhatsApp) or, for spontaneous taxi rides, upon boarding the vehicle."
         },
         {
           "title": "2. Prices, Fixed Rates & Taximeter Tariffs",

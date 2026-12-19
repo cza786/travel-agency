@@ -1070,7 +1070,7 @@ function AdminBookingsContent({ initialQuery }: { initialQuery: string }) {
 
             <div className="pt-2 flex items-center justify-between border-t border-[#1C2433]">
               <a
-                href={`mailto:${selectedMessage.email}?subject=Ihre Anfrage bei First Class Drive`}
+                href={`mailto:${selectedMessage.email}?subject=Ihre Anfrage bei Taxi Zell`}
                 className="inline-flex items-center gap-1.5 text-xs text-[#DFBA73] hover:underline"
               >
                 <Mail className="w-3.5 h-3.5" />

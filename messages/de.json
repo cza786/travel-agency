@@ -23,7 +23,7 @@
     "evening": "Ankunft am Abend"
   },
   "common": {
-    "brand": "First Class Drive",
+    "brand": "Taxi Zell",
     "location": "Zell am See, Österreich",
     "tagline": "Your Journey. Our Excellence.",
     "subtagline": "Premium Fahrservice in Zell am See – zuverlässig, komfortabel und flexibel.",
@@ -74,7 +74,7 @@
   "services": {
     "sectionTitle": "Unsere Leistungen",
     "sectionSubtitle": "Erstklassige Chauffeur- und Fahrservices nach Maß im Salzburger Land und ganz Europa.",
-    "qualityTitle": "Der First Class Drive Qualitätsstandard",
+    "qualityTitle": "Der Taxi Zell Qualitätsstandard",
     "flightMonitoring": "Flugüberwachung",
     "flightMonitoringDesc": "Kostenlose Anpassung bei Flug- oder Zugverspätungen.",
     "meetGreet": "Meet & Greet",
@@ -247,7 +247,7 @@
     "luggageLabel": "Gepäck",
     "referenceIdLabel": "Buchungsreferenz / Reference ID",
     "orViaWhatsApp": "Oder direkt via WhatsApp anfragen",
-    "whatsAppPrefill": "Hallo First Class Drive, ich möchte eine VIP Fahrt anfragen: Von {pickup} nach {dropoff} am {date} um {time} Uhr. Fahrgäste: {passengers}. Name: {name}.",
+    "whatsAppPrefill": "Hallo Taxi Zell, ich möchte eine VIP Fahrt anfragen: Von {pickup} nach {dropoff} am {date} um {time} Uhr. Fahrgäste: {passengers}. Name: {name}.",
     "notes": "Notizen / Anmerkungen / Kommentare",
     "notesPlaceholder": "Bitte geben Sie hier ggf. Informationen zu Gepäck, Sondergepäck (z. B. Ski, Fahrrad) oder gewünschter Zusatzausstattung an.",
     "submit": "ANFRAGE SENDEN",
@@ -259,17 +259,17 @@
     "validationError": "Bitte füllen Sie alle erforderlichen Felder korrekt aus."
   },
   "about": {
-    "title": "Über First Class Drive",
+    "title": "Über Taxi Zell",
     "subtitle": "Ihr Premium-Chauffeurdienst im Herzen der österreichischen Alpen.",
     "pageSubtitle": "Ihr exklusiver Partner für gehobene Mobilität, VIP Chauffeurdienste und alpine Transfers mit Sitz in Zell am See – Kaprun.",
     "badge": "ÜBER UNS",
-    "heroTitlePart1": "First Class Drive",
+    "heroTitlePart1": "Taxi Zell",
     "heroTitlePart2": "– mehr als nur ein",
     "heroTitlePart3": "Fahrservice",
     "heroSubtitle": "Ihr zuverlässiger Partner für komfortable, sichere und exklusive Fahrten in Zell am See und darüber hinaus.",
     "storyBadge": "Unsere Geschichte",
     "storyTitle": "Mit Leidenschaft für Ihre Mobilität",
-    "storyText": "First Class Drive wurde mit dem Ziel gegründet, Ihnen in Zell am See und Umgebung einen erstklassigen Fahrservice zu bieten. Unsere Mission ist es, jede Fahrt zu einem besonderen Erlebnis zu machen – mit höchstem Komfort, Pünktlichkeit und persönlichem Service.",
+    "storyText": "Taxi Zell wurde mit dem Ziel gegründet, Ihnen in Zell am See und Umgebung einen erstklassigen Fahrservice zu bieten. Unsere Mission ist es, jede Fahrt zu einem besonderen Erlebnis zu machen – mit höchstem Komfort, Pünktlichkeit und persönlichem Service.",
     "value1Title": "Premium Service",
     "value2Title": "Maximale Sicherheit",
     "value3Title": "24/7 Erreichbarkeit",
@@ -281,7 +281,7 @@
     "ctaBannerTitle": "Wir sind für Sie da",
     "ctaBannerSubtitle": "Bei Fragen oder speziellen Wünschen – kontaktieren Sie uns gerne!",
     "ctaBannerButton": "Jetzt anfragen",
-    "story1": "First Class Drive steht für kompromisslose Zuverlässigkeit, höchsten Fahrkomfort und absolute Diskretion. Verwurzelt in der malerischen Alpenregion Zell am See – Kaprun, verbinden wir traditionelle österreichische Gastfreundschaft mit modernsten automobilen Luxusstandards.",
+    "story1": "Taxi Zell steht für kompromisslose Zuverlässigkeit, höchsten Fahrkomfort und absolute Diskretion. Verwurzelt in der malerischen Alpenregion Zell am See – Kaprun, verbinden wir traditionelle österreichische Gastfreundschaft mit modernsten automobilen Luxusstandards.",
     "story2": "Ob Sie zur Wintersaison anreisen, ein hochkarätiges Geschäftstreffen in Salzburg oder München wahrnehmen oder mit Ihrer Familie die spektakuläre Bergwelt rund um den Großglockner erkunden: Unsere Chauffeure sorgen für eine rundum entspannte und sichere Reise unter allen Witterungsbedingungen.",
     "fleetTitle": "Unser Fuhrpark",
     "fleetSubtitle": "Modernste Mercedes-Benz Flotte mit Allradantrieb (4MATIC) für ultimative Sicherheit im Winter.",
@@ -358,7 +358,7 @@
     "whatsAppService": "WhatsApp Chauffeur Service"
   },
   "airportPage": {
-    "metaTitle": "Flughafentransfer Salzburg, München, Wien, Innsbruck | First Class Drive",
+    "metaTitle": "Flughafentransfer Salzburg, München, Wien, Innsbruck | Taxi Zell",
     "metaDesc": "Erstklassiger Chauffeurservice & Flughafentransfers von Salzburg (SZG), München (MUC), Wien (VIE) & Innsbruck nach Zell am See, Kaprun und die Alpen. Pünktlich, Festpreise & Meet & Greet.",
     "badge": "Airport Transfers",
     "heroTitleLine1": "Ihr Flughafentransfer.",
@@ -437,12 +437,12 @@
     }
   },
   "excursionsPage": {
-    "metaTitle": "Panoramafahrten & Ausflüge in Österreich | First Class Drive",
+    "metaTitle": "Panoramafahrten & Ausflüge in Österreich | Taxi Zell",
     "metaDesc": "Erleben Sie die schönsten Panoramatouren ab Zell am See, Kaprun & Salzburg: Großglockner Hochalpenstraße, Krimmler Wasserfälle & Hallstatt mit privatem Chauffeur.",
     "badge": "Panoramic Excursions",
     "heroTitleLine1": "Die schönsten",
     "heroTitleLine2": "Panoramatouren",
-    "heroSubtitle": "Erleben Sie die atemberaubende Natur Österreichs mit First Class Drive – stilvoll, komfortabel und unvergesslich.",
+    "heroSubtitle": "Erleben Sie die atemberaubende Natur Österreichs mit Taxi Zell – stilvoll, komfortabel und unvergesslich.",
     "usps": {
       "comfort": "Luxuriöser Reisekomfort",
       "guided": "Geführte Ausflüge",
@@ -494,13 +494,13 @@
     },
     "ctaSection": {
       "title": "Panoramafahrt jetzt anfragen",
-      "desc": "Planen Sie Ihren privaten Tagesausflug mit First Class Drive. Kontaktieren Sie uns für ein individuelles Angebot und entdecken Sie Österreich auf komfortable und exklusive Weise.",
+      "desc": "Planen Sie Ihren privaten Tagesausflug mit Taxi Zell. Kontaktieren Sie uns für ein individuelles Angebot und entdecken Sie Österreich auf komfortable und exklusive Weise.",
       "btn": "Panoramafahrt anfragen"
     }
   },
   "vipTaxiPage": {
-    "metaTitle": "VIP Chauffeur Taxi in Salzburg & Umgebung | First Class Drive",
-    "metaDesc": "Ihr exklusiver Chauffeur- und Taxiservice in Salzburg: Stadtfahrten & VIP Rides, Restaurant-Transfers und Ski-Transfers mit First Class Drive.",
+    "metaTitle": "VIP Chauffeur Taxi in Salzburg & Umgebung | Taxi Zell",
+    "metaDesc": "Ihr exklusiver Chauffeur- und Taxiservice in Salzburg: Stadtfahrten & VIP Rides, Restaurant-Transfers und Ski-Transfers mit Taxi Zell.",
     "badge": "VIP Chauffeur Taxi",
     "heroTitleLine1": "Ihr VIP Chauffeur Taxi",
     "heroTitleLine2": "in Salzburg & Umgebung",
@@ -550,7 +550,7 @@
       }
     },
     "whyUs": {
-      "title": "Warum First Class Drive?",
+      "title": "Warum Taxi Zell?",
       "subtitle": "Ihr exklusiver Chauffeur- und Taxiservice in Salzburg für höchste Ansprüche.",
       "p1": "Premium Chauffeurservice mit persönlichem Komfort",
       "p2": "Zuverlässige und pünktliche Abholung",
@@ -560,7 +560,7 @@
     },
     "cta": {
       "title": "VIP Chauffeur Taxi jetzt buchen",
-      "desc": "Ob lokale VIP Fahrt, Restaurant Transfer oder Ski Transfer – First Class Drive bietet Ihnen eine komfortable und stilvolle Mobilitätslösung. Fragen Sie jetzt Ihre individuelle Fahrt an.",
+      "desc": "Ob lokale VIP Fahrt, Restaurant Transfer oder Ski Transfer – Taxi Zell bietet Ihnen eine komfortable und stilvolle Mobilitätslösung. Fragen Sie jetzt Ihre individuelle Fahrt an.",
       "btn": "Individuelle Fahrt anfragen"
     },
     "signature": {
@@ -573,7 +573,7 @@
     }
   },
   "bikePage": {
-    "metaTitle": "Fahrrad- & Biketransfer Zell am See, Tauernradweg, Alpen | First Class Drive",
+    "metaTitle": "Fahrrad- & Biketransfer Zell am See, Tauernradweg, Alpen | Taxi Zell",
     "metaDesc": "Erstklassiger Fahrrad- & E-Bike Shuttle im Salzburger Land & Alpenregion: Tauernradweg Rückholservice, Großglockner Bike Challenge, Bikeparks Leogang & Saalbach. Sicherer Transport für bis zu 8 Bikes.",
     "badge": "Fahrrad & E-Bike Shuttle",
     "heroTitleLine1": "Fahrrad- & E-Bike Transfer",
@@ -620,7 +620,7 @@
       }
     },
     "whyUs": {
-      "title": "Warum Biketransport mit First Class Drive?",
+      "title": "Warum Biketransport mit Taxi Zell?",
       "subtitle": "Höchste Sorgfalt für wertvolle Fahrräder, E-Bikes und Rennräder.",
       "p1": "Professionelle Thule- & Anhängersysteme – schonende Fixierung ohne Rahmenkratzer",
       "p2": "Volle E-Bike Eignung mit hoher Traglast und sicherer Akkubeförderung",
@@ -630,7 +630,7 @@
     },
     "cta": {
       "title": "Planen Sie Ihre Fahrrad- oder E-Bike-Tour?",
-      "desc": "Ob individueller Etappenshuttle, Gepäcktransport oder Bikepark-Transfer – First Class Drive bringt Sie und Ihr Bike entspannt ans Ziel.",
+      "desc": "Ob individueller Etappenshuttle, Gepäcktransport oder Bikepark-Transfer – Taxi Zell bringt Sie und Ihr Bike entspannt ans Ziel.",
       "btn": "Biketransfer jetzt unverbindlich anfragen"
     },
     "signature": {
@@ -643,7 +643,7 @@
     }
   },
   "carRentalPage": {
-    "metaTitle": "Mietwagen & Exklusive Fahrzeugvermietung | First Class Drive Zell am See",
+    "metaTitle": "Mietwagen & Exklusive Fahrzeugvermietung | Taxi Zell – Zell am See",
     "metaDesc": "Mietwagen & Exklusive Fahrzeugvermietung in Zell am See & Salzburg. Premium Fahrzeuge und Mercedes-Benz V-Klasse flexibel mieten – mit oder ohne Chauffeur.",
     "locationBadge": "Zell am See, Österreich",
     "requestBadge": "NUR AUF ANFRAGE / UPON REQUEST ONLY",
@@ -736,8 +736,8 @@
       "requiredError": "Bitte bestätigen Sie die Kenntnisnahme der Datenschutzerklärung, um fortzufahren."
     },
     "imprint": {
-      "metaTitle": "Impressum | First Class Drive Zell am See",
-      "metaDesc": "Gesetzliche Pflichtangaben und Impressum von First Class Drive gemäß § 5 ECG, § 14 UGB, § 63 GewO und § 24 MedienG.",
+      "metaTitle": "Impressum | Taxi Zell – Zell am See",
+      "metaDesc": "Gesetzliche Pflichtangaben und Impressum von Taxi Zell gemäß § 5 ECG, § 14 UGB, § 63 GewO und § 24 MedienG.",
       "badge": "Rechtliche Informationen",
       "title": "Impressum",
       "subtitle": "Informationspflicht laut § 5 E-Commerce-Gesetz (ECG), § 14 Unternehmensgesetzbuch (UGB), § 63 Gewerbeordnung (GewO) und Offenlegungspflicht laut § 25 Mediengesetz.",
@@ -772,8 +772,8 @@
       "liabilityText2": "Trotz sorgfältiger inhaltlicher Kontrolle übernehmen wir keine Haftung für die Inhalte externer Links (z. B. Google Maps, WhatsApp). Für den Inhalt verlinkter Seiten sind ausschließlich deren Betreiber verantwortlich. Alle Texte, Grafiken, Logos und Fotografien auf dieser Website unterliegen dem österreichischen Urheberrecht."
     },
     "privacy": {
-      "metaTitle": "Datenschutzerklärung | First Class Drive Zell am See",
-      "metaDesc": "Informationen zur Verarbeitung personenbezogener Daten gemäß DSGVO und TKG 2021 bei First Class Drive Zell am See.",
+      "metaTitle": "Datenschutzerklärung | Taxi Zell – Zell am See",
+      "metaDesc": "Informationen zur Verarbeitung personenbezogener Daten gemäß DSGVO und TKG 2021 bei Taxi Zell – Zell am See.",
       "badge": "DSGVO & TKG 2021",
       "title": "Datenschutzerklärung",
       "subtitle": "Der Schutz Ihrer persönlichen Daten ist uns ein besonderes Anliegen. Wir verarbeiten Ihre Daten ausschließlich auf Grundlage der gesetzlichen Bestimmungen (DSGVO, DSG, TKG 2021).",
@@ -842,15 +842,15 @@
       "s8Text2": "Wenn Sie der Ansicht sind, dass die Verarbeitung Ihrer Daten gegen das Datenschutzrecht verstößt, haben Sie das Recht, Beschwerde bei der zuständigen Aufsichtsbehörde einzulegen: Österreichische Datenschutzbehörde, Barichgasse 40–42, 1030 Wien, Österreich (dsb@dsb.gv.at, www.dsb.gv.at)."
     },
     "terms": {
-      "metaTitle": "Allgemeine Geschäftsbedingungen (AGB) | First Class Drive Zell am See",
-      "metaDesc": "Allgemeine Geschäftsbedingungen für Chauffeur-, Transfer-, Taxi- und Mietwagenleistungen von First Class Drive in Zell am See, Österreich.",
+      "metaTitle": "Allgemeine Geschäftsbedingungen (AGB) | Taxi Zell – Zell am See",
+      "metaDesc": "Allgemeine Geschäftsbedingungen für Chauffeur-, Transfer-, Taxi- und Mietwagenleistungen von Taxi Zell in Zell am See, Österreich.",
       "badge": "Vertragsbedingungen",
       "title": "Allgemeine Geschäftsbedingungen (AGB)",
       "subtitle": "Gültig für VIP-Chauffeurfahrten, Flughafentransfers, Ausflugsfahrten, Fahrradtransporte, reguläre Taxifahrten sowie Fahrzeugvermietung auf Anfrage.",
       "sections": [
         {
           "title": "1. Geltungsbereich & Vertragsschluss",
-          "body": "Diese Allgemeinen Geschäftsbedingungen gelten für sämtliche Beförderungs- und Serviceleistungen von First Class Drive, Zell am See, Österreich. Online-Anfragen über unsere Buchungs-, Mietwagen- oder Kontaktformulare sind zunächst unverbindliche Anfragen. Ein verbindlicher Vertrag kommt erst durch unsere ausdrückliche Bestätigung (per E-Mail, Telefon oder WhatsApp) bzw. bei spontanen Taxifahrten durch Fahrtantritt zustande."
+          "body": "Diese Allgemeinen Geschäftsbedingungen gelten für sämtliche Beförderungs- und Serviceleistungen von Taxi Zell, Zell am See, Österreich. Online-Anfragen über unsere Buchungs-, Mietwagen- oder Kontaktformulare sind zunächst unverbindliche Anfragen. Ein verbindlicher Vertrag kommt erst durch unsere ausdrückliche Bestätigung (per E-Mail, Telefon oder WhatsApp) bzw. bei spontanen Taxifahrten durch Fahrtantritt zustande."
         },
         {
           "title": "2. Preise, Festpreise & Taxameter-Tarife",

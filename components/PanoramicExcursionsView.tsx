@@ -109,7 +109,7 @@ export function PanoramicExcursionsView() {
         <div className="absolute inset-0 pointer-events-none select-none">
           <Image
             src="/images/clean-excursions.jpg"
-            alt="First Class Drive Panoramic Excursions"
+            alt="Taxi Zell Panoramic Excursions"
             fill
             priority
             quality={95}
@@ -361,7 +361,7 @@ export function PanoramicExcursionsView() {
           <div className="space-y-2">
             <div className="inline-flex items-center gap-2 text-[#DFBA73] text-xs font-bold uppercase tracking-wider">
               <Compass className="w-4 h-4" />
-              <span>First Class Drive Standard</span>
+              <span>Taxi Zell Standard</span>
             </div>
             <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-white tracking-tight">
               {t("chauffeurSection.title")}

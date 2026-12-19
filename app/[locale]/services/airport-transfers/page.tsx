@@ -12,9 +12,9 @@ export async function generateMetadata({
   const { locale } = await params;
 
   const titles: Record<string, string> = {
-    de: "Flughafentransfer Salzburg, München, Wien, Innsbruck | First Class Drive",
-    en: "Airport Transfer Salzburg, Munich, Vienna, Innsbruck | First Class Drive",
-    ar: "خدمة توصيل مطارات سالزبورغ وميونخ وزيلامسي | فيرست كلاس درايف",
+    de: "Flughafentransfer Salzburg, München, Wien, Innsbruck | Taxi Zell",
+    en: "Airport Transfer Salzburg, Munich, Vienna, Innsbruck | Taxi Zell",
+    ar: "خدمة توصيل مطارات سالزبورغ وميونخ وزيلامسي | Taxi Zell",
   };
 
   const descriptions: Record<string, string> = {
@@ -38,7 +38,7 @@ export async function generateMetadata({
       title: titles[locale] || titles.de,
       description: descriptions[locale] || descriptions.de,
       url: `${SITE_URL}/${locale}/services/airport-transfers`,
-      siteName: "First Class Drive",
+      siteName: "Taxi Zell",
       locale: locale === "ar" ? "ar_AE" : locale === "en" ? "en_US" : "de_AT",
       type: "website",
       images: [
@@ -46,7 +46,7 @@ export async function generateMetadata({
           url: "/images/airports/van-preview-on-dark.jpg",
           width: 960,
           height: 450,
-          alt: "First Class Drive VIP Mercedes V-Class Airport Transfers",
+          alt: "Taxi Zell VIP Mercedes V-Class Airport Transfers",
         },
       ],
     },
@@ -73,7 +73,7 @@ export default async function AirportTransfersPage({
         "serviceType": "Airport Shuttle & VIP Chauffeur Transfer",
         "provider": {
           "@type": "LocalBusiness",
-          "name": "First Class Drive",
+          "name": "Taxi Zell",
           "telephone": "+43 660 2276300",
           "email": "info@taxizell.at",
           "address": {

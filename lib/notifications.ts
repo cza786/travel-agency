@@ -13,7 +13,7 @@ export const DISPATCH_EMAIL = (
   .trim();
 
 export const RESEND_FROM_EMAIL = (
-  process.env.RESEND_FROM_EMAIL || "First Class Drive <info@taxizell.at>"
+  process.env.RESEND_FROM_EMAIL || "Taxi Zell <info@taxizell.at>"
 )
   .replace(/^["']|["']$/g, "")
   .trim();
@@ -33,7 +33,7 @@ async function resolveNotificationConfig() {
   try {
     const { settings } = await getSiteSettings();
     return {
-      companyName: settings.companyName || "First Class Drive",
+      companyName: settings.companyName || "Taxi Zell",
       dispatchEmail: settings.supportEmail || DISPATCH_EMAIL,
       phoneNumber: settings.phoneNumber || "+43 660 2276300",
       whatsappPhone: normalizeInternationalWhatsAppDigits(settings.whatsappNumber || settings.phoneNumber) || DISPATCH_WHATSAPP_PHONE,
@@ -42,7 +42,7 @@ async function resolveNotificationConfig() {
     };
   } catch {
     return {
-      companyName: "First Class Drive",
+      companyName: "Taxi Zell",
       dispatchEmail: DISPATCH_EMAIL,
       phoneNumber: "+43 660 2276300",
       whatsappPhone: DISPATCH_WHATSAPP_PHONE,

@@ -159,7 +159,7 @@ export function AirportTransfersView() {
         <div className="absolute inset-0 pointer-events-none select-none">
           <Image
             src="/images/clean-airport.jpg"
-            alt="First Class Drive Airport Transfers"
+            alt="Taxi Zell Airport Transfers"
             fill
             priority
             quality={95}

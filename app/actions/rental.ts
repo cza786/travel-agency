@@ -24,7 +24,7 @@ export async function submitRentalInquiry(formData: unknown): Promise<RentalResp
   const referenceId = `FCD-RENT-${Math.floor(100000 + Math.random() * 900000)}`;
 
   const waMessage = [
-    `*First Class Drive – Mietwagenanfrage #${referenceId}*`,
+    `*Taxi Zell – Mietwagenanfrage #${referenceId}*`,
     `----------------------------------------`,
     `👤 *Name:* ${data.name}`,
     `✉️ *E-Mail:* ${data.email}`,
@@ -38,7 +38,7 @@ export async function submitRentalInquiry(formData: unknown): Promise<RentalResp
     .join("\n");
 
   let whatsappPhone: string | undefined;
-  let companyName = "First Class Drive";
+  let companyName = "Taxi Zell";
   try {
     const { settings } = await getSiteSettings();
     whatsappPhone = settings.whatsappNumber || settings.phoneNumber;

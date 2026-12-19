@@ -23,25 +23,28 @@ export function Logo({
 }: LogoProps) {
   const { settings } = useSiteSettings();
 
-  let sizeClasses = "h-9 sm:h-10 md:h-11 lg:h-12";
-  let defaultWidth = 190;
-  let defaultHeight = 75;
+  let sizeClasses = "h-11 sm:h-12 md:h-14 lg:h-15";
+  let defaultWidth = 240;
+  let defaultHeight = 155;
 
   if (size === "navbar") {
-    sizeClasses = "h-9 sm:h-10 md:h-11 lg:h-12";
-    defaultWidth = 190;
-    defaultHeight = 75;
-  } else if (size === "footer") {
-    sizeClasses = "h-12 sm:h-14 md:h-16 lg:h-18";
+    sizeClasses = "h-11 sm:h-12 md:h-14 lg:h-16";
     defaultWidth = 240;
-    defaultHeight = 95;
+    defaultHeight = 155;
+  } else if (size === "footer") {
+    sizeClasses = "h-16 sm:h-20 md:h-24 lg:h-28";
+    defaultWidth = 300;
+    defaultHeight = 194;
   } else if (size === "large") {
-    sizeClasses = "h-14 sm:h-16 md:h-20";
-    defaultWidth = 280;
-    defaultHeight = 110;
+    sizeClasses = "h-20 sm:h-24 md:h-28";
+    defaultWidth = 340;
+    defaultHeight = 220;
   }
 
-  const logoSrc = settings.logoUrl || "/images/logo.png";
+  const logoSrc =
+    !settings.logoUrl || settings.logoUrl === "/images/logo.png"
+      ? "/images/Cars/Taxi_Zell_Logo.png"
+      : settings.logoUrl;
 
   return (
     <div className={`relative inline-flex items-center justify-center select-none ${className}`}>
@@ -53,7 +56,7 @@ export function Logo({
         height={height || defaultHeight}
         priority={priority}
         unoptimized={logoSrc.startsWith("data:") || logoSrc.startsWith("http") || logoSrc.endsWith(".svg")}
-        className={`w-auto ${imgClassName || sizeClasses} max-w-full object-contain filter drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]`}
+        className={`w-auto ${imgClassName || sizeClasses} max-w-full object-contain mix-blend-screen`}
       />
     </div>
   );

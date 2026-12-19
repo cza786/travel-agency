@@ -57,7 +57,7 @@ export async function submitContactMessage(formData: FormData): Promise<ContactF
   const safeMessage = escapeHtml(message);
 
   const waMessage = [
-    `*First Class Drive – Kontaktanfrage*`,
+    `*Taxi Zell – Kontaktanfrage*`,
     `----------------------------------------`,
     `👤 *Name:* ${name}`,
     `✉️ *E-Mail:* ${email}`,

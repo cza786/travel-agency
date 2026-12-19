@@ -121,7 +121,7 @@ export function CarRentalView() {
         <div className="absolute inset-0 pointer-events-none select-none">
           <Image
             src="/images/clean-rental.jpg"
-            alt="First Class Drive Car Rental Mercedes Key"
+            alt="Taxi Zell Car Rental Mercedes Key"
             fill
             priority
             quality={95}

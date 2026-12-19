@@ -3,7 +3,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import "../globals.css";
 
 export const metadata: Metadata = {
-  title: "Admin Portal | First Class Drive Zell am See",
+  title: "Admin Portal | Taxi Zell – Zell am See",
   description: "Executive Administration & Fleet Management Portal",
   robots: {
     index: false,

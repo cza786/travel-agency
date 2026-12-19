@@ -14,7 +14,7 @@ export function HeroSection() {
       <div className="absolute inset-0 z-0 select-none pointer-events-none">
         <Image
           src="/images/hero-clean-bg.jpg"
-          alt="First Class Drive Mercedes-Benz V-Class VIP Zell am See"
+          alt="Taxi Zell Mercedes-Benz V-Class VIP Zell am See"
           fill
           priority
           sizes="100vw"
